@@ -75,6 +75,7 @@ class _TududiAppState extends ConsumerState<TududiApp>
       brightness: b,
       dynamicScheme: settings.dynamicColor ? dynamic : null,
       contrast: contrast ?? settings.contrast,
+      oled: settings.oled,
       density: settings.density,
       reduceMotion: reduceMotion,
     );

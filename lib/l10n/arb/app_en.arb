@@ -1085,6 +1085,14 @@
   },
   "settingsMore": "More",
   "settingsNavigation": "Navigation",
+  "settingsOled": "OLED black",
+  "@settingsOled": {
+    "description": "Switch title: pure black background in dark mode"
+  },
+  "settingsOledHint": "Pure black background in dark mode",
+  "@settingsOledHint": {
+    "description": "Switch subtitle for OLED black"
+  },
   "settingsPreferences": "Preferences",
   "settingsReduceMotion": "Reduce motion",
   "settingsReduceMotionHint": "Turn off transitions and animations",

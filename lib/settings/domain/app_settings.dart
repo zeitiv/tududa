@@ -21,6 +21,9 @@ class AppSettings {
   final bool dynamicColor;
   final ContrastLevel contrast;
 
+  /// Pure-black surfaces in dark mode (saves power on OLED screens).
+  final bool oled;
+
   /// User toggle; the OS "disable animations" flag is honoured on top of it.
   final bool reduceMotion;
   final DensityLevel density;
@@ -30,6 +33,7 @@ class AppSettings {
     this.themeMode = AppThemeMode.system,
     this.dynamicColor = true,
     this.contrast = ContrastLevel.standard,
+    this.oled = false,
     this.reduceMotion = false,
     this.density = DensityLevel.comfortable,
   });
@@ -42,6 +46,7 @@ class AppSettings {
     AppThemeMode? themeMode,
     bool? dynamicColor,
     ContrastLevel? contrast,
+    bool? oled,
     bool? reduceMotion,
     DensityLevel? density,
   }) => AppSettings(
@@ -49,6 +54,7 @@ class AppSettings {
     themeMode: themeMode ?? this.themeMode,
     dynamicColor: dynamicColor ?? this.dynamicColor,
     contrast: contrast ?? this.contrast,
+    oled: oled ?? this.oled,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     density: density ?? this.density,
   );
@@ -60,6 +66,7 @@ class AppSettings {
       other.themeMode == themeMode &&
       other.dynamicColor == dynamicColor &&
       other.contrast == contrast &&
+      other.oled == oled &&
       other.reduceMotion == reduceMotion &&
       other.density == density;
 
@@ -69,6 +76,7 @@ class AppSettings {
     themeMode,
     dynamicColor,
     contrast,
+    oled,
     reduceMotion,
     density,
   );

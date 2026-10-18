@@ -1209,6 +1209,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsNavigation => 'Navigation';
 
   @override
+  String get settingsOled => 'OLED-Schwarz';
+
+  @override
+  String get settingsOledHint => 'Rein schwarzer Hintergrund im Dunkelmodus';
+
+  @override
   String get settingsPreferences => 'Einstellungen';
 
   @override

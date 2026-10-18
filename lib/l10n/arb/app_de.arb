@@ -336,6 +336,8 @@
   "settingsLanguageSystem": "Systemstandard",
   "settingsMore": "Mehr",
   "settingsNavigation": "Navigation",
+  "settingsOled": "OLED-Schwarz",
+  "settingsOledHint": "Rein schwarzer Hintergrund im Dunkelmodus",
   "settingsPreferences": "Einstellungen",
   "settingsReduceMotion": "Bewegung reduzieren",
   "settingsReduceMotionHint": "Übergänge und Animationen ausschalten",

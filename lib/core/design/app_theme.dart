@@ -29,7 +29,31 @@ ColorScheme buildColorScheme({
   required Brightness brightness,
   ColorScheme? dynamicScheme,
   ContrastLevel contrast = ContrastLevel.standard,
+  bool oled = false,
 }) {
+  final scheme = _baseColorScheme(brightness, dynamicScheme, contrast);
+  return oled && brightness == Brightness.dark
+      ? _blackSurfaces(scheme)
+      : scheme;
+}
+
+/// Pure black background; containers keep a slight lift so cards stay visible.
+ColorScheme _blackSurfaces(ColorScheme s) => s.copyWith(
+  surface: Colors.black,
+  surfaceDim: Colors.black,
+  surfaceBright: const Color(0xFF1F1F1F),
+  surfaceContainerLowest: Colors.black,
+  surfaceContainerLow: const Color(0xFF0B0B0B),
+  surfaceContainer: const Color(0xFF111111),
+  surfaceContainerHigh: const Color(0xFF181818),
+  surfaceContainerHighest: const Color(0xFF202020),
+);
+
+ColorScheme _baseColorScheme(
+  Brightness brightness,
+  ColorScheme? dynamicScheme,
+  ContrastLevel contrast,
+) {
   if (dynamicScheme != null) {
     // Minimal harmonisation: make sure the scheme matches the brightness and
     // keep the semantic error colours from the seed scheme.
@@ -59,11 +83,13 @@ ThemeData buildTheme({
   required ContrastLevel contrast,
   required DensityLevel density,
   required bool reduceMotion,
+  bool oled = false,
 }) {
   final s = buildColorScheme(
     brightness: brightness,
     dynamicScheme: dynamicScheme,
     contrast: contrast,
+    oled: oled,
   );
   final tokens = AppTokens.fromScheme(
     s,

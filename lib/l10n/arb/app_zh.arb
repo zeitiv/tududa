@@ -336,6 +336,8 @@
   "settingsLanguageSystem": "跟随系统",
   "settingsMore": "更多",
   "settingsNavigation": "导航",
+  "settingsOled": "OLED 纯黑",
+  "settingsOledHint": "深色模式下使用纯黑背景",
   "settingsPreferences": "首选项",
   "settingsReduceMotion": "减少动效",
   "settingsReduceMotionHint": "关闭过渡和动画",

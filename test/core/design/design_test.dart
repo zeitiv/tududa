@@ -6,6 +6,40 @@ import 'package:tududa/core/design/app_theme.dart';
 import 'package:tududa/core/design/component_states.dart';
 
 void main() {
+  group('oled', () {
+    for (final c in ContrastLevel.values) {
+      test('pure black dark surfaces, tokens still AA (${c.name})', () {
+        final t = buildTheme(
+          brightness: Brightness.dark,
+          contrast: c,
+          density: DensityLevel.comfortable,
+          reduceMotion: false,
+          oled: true,
+        );
+        expect(t.colorScheme.surface, Colors.black);
+        expect(t.scaffoldBackgroundColor, Colors.black);
+        for (final e in t.extension<AppTokens>()!.colors.entries) {
+          expect(
+            contrastRatio(e.value, t.colorScheme.surface),
+            greaterThanOrEqualTo(e.key == 'focus' ? 3.0 : 4.5),
+            reason: e.key,
+          );
+        }
+      });
+    }
+
+    test('ignored in light mode', () {
+      final t = buildTheme(
+        brightness: Brightness.light,
+        contrast: ContrastLevel.standard,
+        density: DensityLevel.comfortable,
+        reduceMotion: false,
+        oled: true,
+      );
+      expect(t.colorScheme.surface, isNot(Colors.black));
+    });
+  });
+
   for (final b in Brightness.values) {
     for (final c in ContrastLevel.values) {
       test('tokens meet WCAG AA ${b.name} ${c.name}', () {

@@ -1174,6 +1174,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsNavigation => '导航';
 
   @override
+  String get settingsOled => 'OLED 纯黑';
+
+  @override
+  String get settingsOledHint => '深色模式下使用纯黑背景';
+
+  @override
   String get settingsPreferences => '首选项';
 
   @override

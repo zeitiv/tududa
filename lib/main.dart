@@ -9,6 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'settings/providers/settings_provider.dart';
 
+// The widget's quick-add activity starts this entrypoint by library URI. Nothing
+// imports it, so release (AOT) builds would drop the library; exporting it keeps
+// it in the program.
+export 'quick_add_main.dart' show quickAddMain;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 

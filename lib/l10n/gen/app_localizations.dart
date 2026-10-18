@@ -2116,6 +2116,18 @@ abstract class AppLocalizations {
   /// **'Navigation'**
   String get settingsNavigation;
 
+  /// Switch title: pure black background in dark mode
+  ///
+  /// In en, this message translates to:
+  /// **'OLED black'**
+  String get settingsOled;
+
+  /// Switch subtitle for OLED black
+  ///
+  /// In en, this message translates to:
+  /// **'Pure black background in dark mode'**
+  String get settingsOledHint;
+
   /// No description provided for @settingsPreferences.
   ///
   /// In en, this message translates to:

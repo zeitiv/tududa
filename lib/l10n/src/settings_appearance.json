@@ -1,6 +1,8 @@
 {
   "settingsLanguageSystem": {"en": "System default", "de": "Systemstandard", "zh": "跟随系统", "description": "Language option that follows the device language"},
   "settingsDynamicColor": {"en": "Dynamic color", "de": "Dynamische Farben", "zh": "动态取色", "description": "Switch title: use the wallpaper colors (Material You)"},
+  "settingsOled": {"en": "OLED black", "de": "OLED-Schwarz", "zh": "OLED 纯黑", "description": "Switch title: pure black background in dark mode"},
+  "settingsOledHint": {"en": "Pure black background in dark mode", "de": "Rein schwarzer Hintergrund im Dunkelmodus", "zh": "深色模式下使用纯黑背景", "description": "Switch subtitle for OLED black"},
   "settingsDynamicColorHint": {"en": "Use colors from your wallpaper when available", "de": "Farben aus dem Hintergrundbild verwenden, wenn verfügbar", "zh": "可用时使用壁纸配色"},
   "settingsContrast": {"en": "Contrast", "de": "Kontrast", "zh": "对比度"},
   "settingsContrastStandard": {"en": "Standard", "de": "Standard", "zh": "标准"},

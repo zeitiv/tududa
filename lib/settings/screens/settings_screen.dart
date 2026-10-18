@@ -158,6 +158,14 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: notifier.setDynamicColor,
           ),
 
+          SwitchListTile(
+            secondary: const Icon(Icons.brightness_2_outlined),
+            title: Text(strings.settingsOled),
+            subtitle: Text(strings.settingsOledHint),
+            value: settings.oled,
+            onChanged: notifier.setOled,
+          ),
+
           ListTile(
             leading: const Icon(Icons.contrast_outlined),
             title: Text(strings.settingsContrast),

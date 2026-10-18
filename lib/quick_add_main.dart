@@ -72,6 +72,7 @@ class QuickAddApp extends ConsumerWidget {
       brightness: b,
       dynamicScheme: settings.dynamicColor ? dynamic : null,
       contrast: settings.contrast,
+      oled: settings.oled,
       density: settings.density,
       reduceMotion: settings.reduceMotion,
     );

@@ -24,6 +24,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const _languageKey = 'app_language';
   static const _dynamicKey = 'app_dynamic_color';
   static const _contrastKey = 'app_contrast';
+  static const _oledKey = 'app_oled';
   static const _motionKey = 'app_reduce_motion';
   static const _densityKey = 'app_density';
 
@@ -54,6 +55,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
         prefs.getString(_contrastKey),
         ContrastLevel.standard,
       ),
+      oled: prefs.getBool(_oledKey) ?? false,
       reduceMotion: prefs.getBool(_motionKey) ?? false,
       density: _byName(
         DensityLevel.values,
@@ -83,6 +85,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setContrast(ContrastLevel v) async {
     await _prefs.setString(_contrastKey, v.name);
     state = state.copyWith(contrast: v);
+  }
+
+  Future<void> setOled(bool v) async {
+    await _prefs.setBool(_oledKey, v);
+    state = state.copyWith(oled: v);
   }
 
   Future<void> setReduceMotion(bool v) async {

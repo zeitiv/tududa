@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:m3e_core/m3e_core.dart' show M3ELoadingIndicator;
 import 'package:tududa/common/widgets/async_states.dart';
 import 'package:tududa/core/api/api_error.dart';
 import 'package:tududa/core/sync/sync_status.dart';
@@ -37,9 +38,19 @@ Future<void> _pump(
 );
 
 void main() {
-  testWidgets('loading shows the skeleton', (tester) async {
+  testWidgets('loading shows the M3E loading indicator, static', (
+    tester,
+  ) async {
     await _pump(tester, const AsyncLoading());
-    expect(find.byType(SkeletonList), findsOneWidget);
+    expect(find.byType(LoadingState), findsOneWidget);
+    expect(find.byType(AppLoadingIndicator), findsOneWidget);
+    // disableAnimations: one still shape, nothing ticking.
+    final m3e = tester.widget<M3ELoadingIndicator>(
+      find.byType(M3ELoadingIndicator),
+    );
+    expect(m3e.value, isNotNull);
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.bySemanticsLabel('Loading'), findsOneWidget);
   });
 
   testWidgets('data is shown', (tester) async {

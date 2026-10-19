@@ -13,6 +13,7 @@ import '../domain/task_labels.dart';
 import '../providers/project_options_provider.dart';
 import '../providers/task_provider.dart';
 import '../widgets/api_error_message.dart';
+import '../widgets/task_sheet.dart';
 import 'quick_add_support.dart';
 import 'recurrence_editor.dart';
 import 'recurrence_text.dart';
@@ -24,11 +25,9 @@ Future<void> showQuickAddSheet(
   String? initialText,
 }) async {
   final router = GoRouter.maybeOf(context);
-  await showModalBottomSheet<void>(
+  await showTaskSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
+    padding: EdgeInsets.zero,
     builder: (_) => QuickAddSheet(
       initialText: initialText,
       onMoreOptions: router == null

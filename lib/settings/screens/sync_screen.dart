@@ -6,6 +6,7 @@ import '../../core/sync/merge.dart';
 import '../../core/sync/sync_actions.dart';
 import '../../core/sync/sync_status.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../common/widgets/async_states.dart';
 
 /// Live outbox contents.
 final outboxEntriesProvider = StreamProvider.autoDispose<List<OutboxEntry>>(
@@ -94,12 +95,7 @@ class SyncScreen extends ConsumerWidget {
           Text(l.syncQueuedChanges, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           entries.when(
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(),
-              ),
-            ),
+            loading: () => const Center(child: LoadingState()),
             error: (e, _) => Text(
               l.syncLoadError('$e'),
               style: TextStyle(color: theme.colorScheme.error),

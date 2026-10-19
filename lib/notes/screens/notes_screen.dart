@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../common/widgets/app_fab.dart';
+import '../../common/widgets/app_pull_to_refresh.dart';
+import '../../common/widgets/async_states.dart';
 import '../domain/note.dart';
 import '../providers/note_provider.dart';
 import '../widgets/note_card.dart';
@@ -57,7 +60,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
     Widget body;
     if (noteState.isLoading && !noteState.hasValue) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const Center(child: LoadingState());
     } else if (all.isEmpty || notes.isEmpty) {
       final searching = all.isNotEmpty;
       body = _EmptyView(
@@ -65,7 +68,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         icon: searching ? Icons.search_off_rounded : Icons.note_outlined,
       );
     } else {
-      body = RefreshIndicator(
+      body = AppPullToRefresh(
         onRefresh: () => ref.read(noteListProvider.notifier).refresh(),
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -142,10 +145,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           Expanded(child: body),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AppExtendedFab(
         onPressed: () => context.push('/notes/new'),
         icon: const Icon(Icons.add_rounded),
-        label: Text(strings.noteNew),
+        label: strings.noteNew,
       ),
     );
   }

@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/project_provider.dart';
+import '../../common/widgets/app_pull_to_refresh.dart';
+import '../../common/widgets/async_states.dart';
+import '../../common/widgets/connected_toggle_group.dart';
+import '../../common/widgets/segmented_group.dart';
 import '../../common/widgets/surface_card.dart';
 import '../../core/api/api_error.dart';
 import '../../core/ids.dart';
@@ -39,7 +43,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     return projectAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(child: LoadingState()),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
@@ -106,17 +110,18 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                     value: 'delete',
                     child: Text(
                       strings.projectDelete,
-                      style: const TextStyle(color: Colors.red),
+                      style: TextStyle(color: theme.colorScheme.error),
                     ),
                   ),
                 ],
               ),
             ],
           ),
-          body: RefreshIndicator(
+          body: AppPullToRefresh(
             onRefresh: () =>
                 ref.read(syncEngineProvider).requestSync(SyncReason.manual),
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
                 // Project header card
@@ -214,37 +219,25 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(
-                        value: true,
-                        icon: const Icon(Icons.view_kanban_rounded),
-                        label: Text(strings.projectViewBoard),
-                      ),
-                      ButtonSegment(
-                        value: false,
-                        icon: const Icon(Icons.view_list_rounded),
-                        label: Text(strings.projectViewList),
-                      ),
-                    ],
-                    selected: {_isKanbanView},
-                    onSelectionChanged: (Set<bool> newSelection) {
-                      setState(() {
-                        _isKanbanView = newSelection.first;
-                      });
-                    },
-                  ),
+                ConnectedToggleGroup<bool>(
+                  options: [
+                    ToggleOption(
+                      value: true,
+                      icon: Icons.view_kanban_rounded,
+                      label: strings.projectViewBoard,
+                    ),
+                    ToggleOption(
+                      value: false,
+                      icon: Icons.view_list_rounded,
+                      label: strings.projectViewList,
+                    ),
+                  ],
+                  selected: _isKanbanView,
+                  onChanged: (v) => setState(() => _isKanbanView = v),
                 ),
                 const SizedBox(height: 4),
                 if (tasksAsync.isLoading && !tasksAsync.hasValue)
-                  const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: CircularProgressIndicator(),
-                    ),
-                  )
+                  const Center(child: LoadingState())
                 else if (tasksAsync.hasError && !tasksAsync.hasValue)
                   Center(
                     child: Text(
@@ -289,27 +282,30 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                     ),
                   )
                 else
-                  ...tasks.map(
-                    (task) => ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      leading: Icon(
-                        task.isCompleted
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                        color: task.isCompleted
-                            ? Colors.green
-                            : theme.colorScheme.outline,
-                      ),
-                      title: Text(
-                        task.name,
-                        style: TextStyle(
-                          decoration: task.isCompleted
-                              ? TextDecoration.lineThrough
-                              : null,
+                  SegmentedGroup(
+                    margin: const EdgeInsets.only(top: 8),
+                    children: [
+                      for (final task in tasks)
+                        ListTile(
+                          leading: Icon(
+                            task.isCompleted
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                            color: task.isCompleted
+                                ? context.tokens.success
+                                : theme.colorScheme.outline,
+                          ),
+                          title: Text(
+                            task.name,
+                            style: TextStyle(
+                              decoration: task.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                          onTap: () => context.push('/tasks/${task.uid.value}'),
                         ),
-                      ),
-                      onTap: () => context.push('/tasks/${task.uid.value}'),
-                    ),
+                    ],
                   ),
                 const SizedBox(height: 32),
               ],

@@ -1,3 +1,4 @@
+import 'package:m3e_core/m3e_core.dart' show M3ELoadingIndicator;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,7 +59,16 @@ class _AppStartupState extends ConsumerState<_AppStartup> {
       );
       return ColoredBox(
         color: scheme.surface,
-        child: Center(child: CircularProgressIndicator(color: scheme.primary)),
+        // M3E loading indicator; static when the OS asks for less motion
+        // (the app's own setting is not loaded yet).
+        child: Center(
+          child: M3ELoadingIndicator(
+            color: scheme.primary,
+            value: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+                ? 0.0
+                : null,
+          ),
+        ),
       );
     }
 

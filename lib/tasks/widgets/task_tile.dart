@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/physics.dart' show SpringDescription, SpringSimulation;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/patch.dart' show Patch;
+import '../../core/design/motion.dart';
 import '../../core/time/date_formatters.dart';
 import '../../l10n/l10n_ext.dart';
 import '../data/task_patch.dart';
@@ -56,10 +58,31 @@ class TaskTile extends ConsumerStatefulWidget {
   ConsumerState<TaskTile> createState() => _TaskTileState();
 }
 
-class _TaskTileState extends ConsumerState<TaskTile> {
+class _TaskTileState extends ConsumerState<TaskTile>
+    with SingleTickerProviderStateMixin {
   final _controller = TextEditingController();
   final _focus = FocusNode();
   bool _editing = false;
+
+  /// Scale of the checkbox: a small spring "pop" when the task is completed
+  /// from its checkbox (skipped with reduce motion).
+  late final AnimationController _pop = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+
+  static final _popSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 700,
+    ratio: 0.45,
+  );
+
+  void _toggleFromCheckbox() {
+    if (!task.isCompleted && !AppMotion.of(context).reduced) {
+      _pop.animateWith(SpringSimulation(_popSpring, 0.82, 1, 0));
+    }
+    TaskQuickActions.toggleComplete(context, ref, task);
+  }
 
   Task get task => widget.task;
 
@@ -73,6 +96,7 @@ class _TaskTileState extends ConsumerState<TaskTile> {
 
   @override
   void dispose() {
+    _pop.dispose();
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -213,13 +237,15 @@ class _TaskTileState extends ConsumerState<TaskTile> {
           SizedBox(
             width: 48,
             height: 48,
-            child: Checkbox(
-              value: selecting ? selected : done,
-              shape: selecting ? const CircleBorder() : null,
-              materialTapTargetSize: MaterialTapTargetSize.padded,
-              onChanged: (_) => selecting
-                  ? selection.toggle(task)
-                  : TaskQuickActions.toggleComplete(context, ref, task),
+            child: ScaleTransition(
+              scale: _pop,
+              child: Checkbox(
+                value: selecting ? selected : done,
+                shape: selecting ? const CircleBorder() : null,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onChanged: (_) =>
+                    selecting ? selection.toggle(task) : _toggleFromCheckbox(),
+              ),
             ),
           ),
           Expanded(

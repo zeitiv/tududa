@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../common/widgets/surface_card.dart';
+import '../../common/widgets/loading_indicator.dart';
+import '../../common/widgets/segmented_group.dart';
+import '../../core/design/typography.dart';
 import '../../core/design/tokens.dart';
 import '../../l10n/l10n_ext.dart';
 import '../domain/task.dart';
@@ -61,7 +63,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     if (queue == null) {
       body = remaining.hasError
           ? Center(child: Text(l10n.todayErrorTitle))
-          : const Center(child: CircularProgressIndicator());
+          : const Center(child: AppLoadingIndicator());
     } else if (queue.isEmpty) {
       body = const _FocusEmpty();
     } else {
@@ -128,7 +130,7 @@ class _FocusBody extends ConsumerWidget {
         Text(
           task.name,
           key: const Key('focus.title'),
-          style: theme.textTheme.headlineMedium,
+          style: context.heroText.headlineMedium,
           textAlign: TextAlign.center,
         ),
         if (task.estimatedMinutes != null) ...[
@@ -147,26 +149,25 @@ class _FocusBody extends ConsumerWidget {
           SizedBox(height: tokens.space6),
           Text(l10n.focusSubtasks, style: theme.textTheme.titleSmall),
           SizedBox(height: tokens.space2),
-          SurfaceCard(
-            child: Column(
-              children: [
-                for (final s in subtasks)
-                  CheckboxListTile(
-                    key: ValueKey('focus.sub.${s.localId ?? s.uid.value}'),
-                    value: s.isCompleted,
-                    onChanged: (_) => actions.toggleComplete(s),
-                    title: Text(
-                      s.name,
-                      style: s.isCompleted
-                          ? const TextStyle(
-                              decoration: TextDecoration.lineThrough,
-                            )
-                          : null,
-                    ),
-                    controlAffinity: ListTileControlAffinity.leading,
+          SegmentedGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final s in subtasks)
+                CheckboxListTile(
+                  key: ValueKey('focus.sub.${s.localId ?? s.uid.value}'),
+                  value: s.isCompleted,
+                  onChanged: (_) => actions.toggleComplete(s),
+                  title: Text(
+                    s.name,
+                    style: s.isCompleted
+                        ? const TextStyle(
+                            decoration: TextDecoration.lineThrough,
+                          )
+                        : null,
                   ),
-              ],
-            ),
+                  controlAffinity: ListTileControlAffinity.leading,
+                ),
+            ],
           ),
         ],
         SizedBox(height: tokens.space8),

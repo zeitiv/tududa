@@ -38,6 +38,7 @@ class InboxItemCard extends StatelessWidget {
     required this.onConvertToNote,
     required this.onAction,
     this.now,
+    this.framed = true,
   });
 
   final InboxItem item;
@@ -48,6 +49,9 @@ class InboxItemCard extends StatelessWidget {
   /// Reference time for the age label; defaults to the current time.
   final DateTime? now;
 
+  /// False inside an M3E segmented list, which draws the container itself.
+  final bool framed;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -56,109 +60,116 @@ class InboxItemCard extends StatelessWidget {
     final gap = theme.extension<AppTokens>()?.space3 ?? 12;
     final ignored = item.isIgnored;
 
-    return SurfaceCard(
-      margin: EdgeInsets.symmetric(horizontal: gap, vertical: gap / 3),
-      color: ignored ? scheme.surfaceContainerLowest : null,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(gap + 4, gap, gap / 2, gap),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      item.content,
-                      maxLines: 6,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: ignored
-                            ? scheme.onSurfaceVariant
-                            : scheme.onSurface,
-                      ),
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(gap + 4, gap, gap / 2, gap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    item.content,
+                    maxLines: 6,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: ignored
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
                     ),
                   ),
                 ),
-                PopupMenuButton<InboxItemAction>(
-                  tooltip: strings.inboxV2ItemActions,
-                  onSelected: onAction,
-                  itemBuilder: (context) => [
+              ),
+              PopupMenuButton<InboxItemAction>(
+                tooltip: strings.inboxV2ItemActions,
+                onSelected: onAction,
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: InboxItemAction.process,
+                    child: Text(strings.inboxMarkProcessed),
+                  ),
+                  if (!ignored)
                     PopupMenuItem(
-                      value: InboxItemAction.process,
-                      child: Text(strings.inboxMarkProcessed),
+                      value: InboxItemAction.ignore,
+                      child: Text(strings.inboxIgnore),
                     ),
-                    if (!ignored)
-                      PopupMenuItem(
-                        value: InboxItemAction.ignore,
-                        child: Text(strings.inboxIgnore),
-                      ),
-                    PopupMenuItem(
-                      value: InboxItemAction.delete,
-                      child: Text(strings.commonDelete),
-                    ),
-                  ],
+                  PopupMenuItem(
+                    value: InboxItemAction.delete,
+                    child: Text(strings.commonDelete),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Padding(
+            padding: EdgeInsets.only(right: gap),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(
+                  Icons.schedule_rounded,
+                  size: 14,
+                  color: scheme.onSurfaceVariant,
                 ),
-              ],
-            ),
-            Padding(
-              padding: EdgeInsets.only(right: gap),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Icon(
-                    Icons.schedule_rounded,
-                    size: 14,
+                Text(
+                  inboxAgeLabel(context, item.createdAt, now: now),
+                  style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
+                ),
+                if (item.source != 'manual' && item.source != 'mobile')
                   Text(
-                    inboxAgeLabel(context, item.createdAt, now: now),
+                    item.source,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  if (item.source != 'manual' && item.source != 'mobile')
-                    Text(
-                      item.source,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
+                if (ignored)
+                  Text(
+                    strings.inboxV2Ignored,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontStyle: FontStyle.italic,
                     ),
-                  if (ignored)
-                    Text(
-                      strings.inboxV2Ignored,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            SizedBox(height: gap),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: onConvertToTask,
-                  icon: const Icon(Icons.check_circle_outline, size: 18),
-                  label: Text(strings.inboxV2ConvertTask),
-                ),
-                OutlinedButton.icon(
-                  onPressed: onConvertToNote,
-                  icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
-                  label: Text(strings.inboxV2ConvertNote),
-                ),
+                  ),
               ],
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: gap),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: onConvertToTask,
+                icon: const Icon(Icons.check_circle_outline, size: 18),
+                label: Text(strings.inboxV2ConvertTask),
+              ),
+              OutlinedButton.icon(
+                onPressed: onConvertToNote,
+                icon: const Icon(Icons.sticky_note_2_outlined, size: 18),
+                label: Text(strings.inboxV2ConvertNote),
+              ),
+            ],
+          ),
+        ],
       ),
+    );
+    if (!framed) {
+      // Ignored items sit on a dimmer surface inside the segment.
+      return ignored
+          ? ColoredBox(color: scheme.surfaceContainerLowest, child: content)
+          : content;
+    }
+    return SurfaceCard(
+      margin: EdgeInsets.symmetric(horizontal: gap, vertical: gap / 3),
+      color: ignored ? scheme.surfaceContainerLowest : null,
+      child: content,
     );
   }
 }

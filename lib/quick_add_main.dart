@@ -12,6 +12,7 @@ import 'l10n/gen/app_localizations.dart';
 import 'l10n/locale_resolver.dart';
 import 'settings/providers/settings_provider.dart';
 import 'tasks/quick_add/quick_add_sheet.dart';
+import 'tasks/widgets/task_sheet.dart' show TaskSheetDragHandle;
 import 'l10n/delegates.dart';
 
 const _channel = MethodChannel('tududa/quickadd');
@@ -236,13 +237,22 @@ class _QuickAddHostState extends State<_QuickAddHost>
                       top: Radius.circular(28),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: ValueListenableBuilder<int>(
-                        valueListenable: _openCount,
-                        builder: (_, n, _) =>
-                            QuickAddSheet(key: ValueKey(n), onClose: _close),
-                      ),
+                    // M3E bottom-sheet surface: 28dp top corners,
+                    // surfaceContainerHigh and the standard drag handle.
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const TaskSheetDragHandle(),
+                        Flexible(
+                          child: ValueListenableBuilder<int>(
+                            valueListenable: _openCount,
+                            builder: (_, n, _) => QuickAddSheet(
+                              key: ValueKey(n),
+                              onClose: _close,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

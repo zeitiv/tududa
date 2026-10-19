@@ -9,6 +9,7 @@ import '../../l10n/l10n_ext.dart';
 import '../data/task_patch.dart';
 import '../domain/task.dart';
 import '../providers/task_provider.dart';
+import 'task_sheet.dart';
 
 enum _Choice { tomorrow, weekend, nextWeek, pick, someday, skip }
 
@@ -33,10 +34,8 @@ Future<void> showPostponeSheet(
   final today = ref.read(taskDayProvider).date;
   final formats = DateFormats(Localizations.localeOf(context));
   final canSkip = tasks.length == 1 && tasks.first.isRecurring;
-  final choice = await showModalBottomSheet<_Choice>(
+  final choice = await showTaskSheet<_Choice>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
     builder: (ctx) {
       final l = ctx.l10n;
       Widget option(IconData icon, String label, String? sub, _Choice c) =>

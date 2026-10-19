@@ -1,7 +1,9 @@
+import 'package:m3e_core/m3e_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/widgets/surface_card.dart';
 import '../../core/design/tokens.dart';
+import '../../core/design/typography.dart';
 import '../../core/time/calendar_date.dart';
 import '../../core/time/date_formatters.dart';
 import '../../l10n/l10n_ext.dart';
@@ -17,6 +19,10 @@ String formatMinutes(BuildContext context, int minutes) {
 }
 
 /// Date, progress ring (done / total) and remaining estimated time.
+///
+/// The ring is the M3E circular wavy indicator: the day's progress is the
+/// Today screen's hero. The wave is drawn still (no travelling wave) so the
+/// header stays calm; it flattens near 0 % and 100 % per the spec.
 class TodayHeader extends StatelessWidget {
   const TodayHeader({super.key, required this.sections, required this.date});
 
@@ -41,25 +47,22 @@ class TodayHeader extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                SizedBox.expand(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: sections.progress),
-                    duration: tokens.motionMedium,
-                    builder: (_, value, _) => CircularProgressIndicator(
-                      key: const Key('today.ring'),
-                      value: value,
-                      strokeWidth: 8,
-                      strokeCap: StrokeCap.round,
-                      color: tokens.today,
-                      backgroundColor:
-                          theme.colorScheme.surfaceContainerHighest,
-                    ),
+                ExcludeSemantics(
+                  child: M3ECircularWavyProgressIndicator(
+                    key: const Key('today.ring'),
+                    value: sections.progress,
+                    size: 72,
+                    strokeWidth: 6,
+                    trackStrokeWidth: 6,
+                    waveSpeed: 0,
+                    color: tokens.today,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   ),
                 ),
                 Text(
                   fmt.percent(sections.progress),
                   key: const Key('today.percent'),
-                  style: theme.textTheme.labelLarge,
+                  style: context.heroText.titleMedium,
                 ),
               ],
             ),

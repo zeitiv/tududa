@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../areas/providers/area_provider.dart';
 import '../../common/undo/undo_controller.dart';
+import '../../common/widgets/loading_indicator.dart';
 import '../../common/widgets/surface_card.dart';
 import '../../core/design/tokens.dart';
 import '../../core/ids.dart';
@@ -44,7 +45,7 @@ class TaskDetailScreen extends ConsumerWidget {
     return taskAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(child: AppLoadingIndicator()),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),

@@ -11,6 +11,7 @@ import 'package:tududa/settings/screens/sync_screen.dart';
 import '../common/sync_ui_harness.dart';
 
 import 'package:tududa/l10n/delegates.dart';
+import 'package:tududa/common/widgets/async_states.dart';
 
 Future<void> pumpScreen(
   WidgetTester tester,
@@ -83,7 +84,7 @@ void main() {
         (ref) => const Stream<List<OutboxEntry>>.empty(),
       ),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppLoadingIndicator), findsOneWidget);
   });
 
   testWidgets('error state', (tester) async {

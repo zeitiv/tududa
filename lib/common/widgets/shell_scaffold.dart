@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../search/command_palette/command_palette_shortcuts.dart';
 import '../../tasks/quick_add/quick_add_sheet.dart';
+import 'app_fab.dart';
 import 'offline_banner.dart';
 
 /// Width from which the bottom bar becomes a navigation rail.
@@ -52,12 +53,15 @@ class ShellScaffold extends StatelessWidget {
       ),
     ];
 
+    // One M3E FAB for the primary action (quick-add a task). Not a FAB menu:
+    // adding a task is by far the most frequent create action and must stay
+    // one tap; notes and projects have their own FABs on their screens.
     final fab = showAdd
-        ? FloatingActionButton(
-            heroTag: 'shell-quick-add',
+        ? AppFab(
+            key: const ValueKey('shell-quick-add'),
             tooltip: l10n.shellQuickAdd,
             onPressed: () => showQuickAddSheet(context),
-            child: const Icon(Icons.add),
+            icon: const Icon(Icons.add),
           )
         : null;
 

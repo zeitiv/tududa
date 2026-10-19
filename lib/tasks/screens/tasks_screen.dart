@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../common/widgets/app_pull_to_refresh.dart';
 import '../../common/widgets/async_states.dart';
+import '../../common/widgets/segmented_group.dart';
 import '../../core/ids.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../projects/data/project_tasks_source.dart';
@@ -101,6 +103,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ),
         ],
       ),
+      // The floating toolbar hovers over the list's bottom padding.
+      extendBody: true,
       bottomNavigationBar: const BulkActionBar(),
       body: Column(
         children: [
@@ -158,7 +162,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     },
                   );
                 }
-                return RefreshIndicator(
+                return AppPullToRefresh(
                   onRefresh: () async {
                     try {
                       await ref
@@ -168,14 +172,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       _showError(e);
                     }
                   },
-                  child: ListView.builder(
+                  child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 96),
-                    itemCount: tasks.length,
-                    itemBuilder: (context, i) => TaskTile(
-                      key: ValueKey('task-${tasks[i].uid.value}'),
-                      task: tasks[i],
-                    ),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                        sliver: SliverSegmentedList(
+                          itemCount: tasks.length,
+                          itemBuilder: (context, i) => TaskTile(
+                            key: ValueKey('task-${tasks[i].uid.value}'),
+                            task: tasks[i],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               },

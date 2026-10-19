@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/widgets/app_fab.dart';
+import '../../common/widgets/app_pull_to_refresh.dart';
+import '../../common/widgets/async_states.dart';
+import '../../common/widgets/segmented_group.dart';
 import '../../core/api/api_error.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../core/api/patch.dart' as pt;
@@ -150,7 +154,7 @@ class _AreasScreenState extends ConsumerState<AreasScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.areasTitle)),
       body: areaState.isLoading && !areaState.hasValue
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingState())
           : areaState.hasError && !areaState.hasValue
           ? Center(
               child: Text(context.l10n.areaLoadError('${areaState.error}')),
@@ -182,83 +186,94 @@ class _AreasScreenState extends ConsumerState<AreasScreen> {
                 ],
               ),
             )
-          : RefreshIndicator(
+          : AppPullToRefresh(
               onRefresh: () => ref.read(areaListProvider.notifier).refresh(),
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                itemCount: areas.length,
-                itemBuilder: (context, index) {
-                  final area = areas[index];
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: theme.colorScheme.secondaryContainer,
-                      child: Icon(
-                        Icons.layers,
-                        color: theme.colorScheme.onSecondaryContainer,
-                        size: 20,
-                      ),
-                    ),
-                    title: Text(area.name),
-                    subtitle: area.description != null
-                        ? Text(
-                            area.description!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          )
-                        : null,
-                    trailing: PopupMenuButton<String>(
-                      onSelected: (action) async {
-                        if (action == 'edit') {
-                          _showEditDialog(area);
-                        } else if (action == 'delete') {
-                          final confirm = await showDialog<bool>(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: Text(ctx.l10n.areaDeleteTitle),
-                              content: Text(ctx.l10n.areaDeleteMessage),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, false),
-                                  child: Text(ctx.l10n.areaCancel),
-                                ),
-                                FilledButton(
-                                  onPressed: () => Navigator.pop(ctx, true),
-                                  child: Text(ctx.l10n.areaDeleteAction),
-                                ),
-                              ],
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    sliver: SliverSegmentedList(
+                      itemCount: areas.length,
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemBuilder: (context, index) {
+                        final area = areas[index];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                theme.colorScheme.secondaryContainer,
+                            child: Icon(
+                              Icons.layers,
+                              color: theme.colorScheme.onSecondaryContainer,
+                              size: 20,
                             ),
-                          );
-                          if (confirm == true) {
-                            try {
-                              await ref
-                                  .read(areaListProvider.notifier)
-                                  .delete(area.uid);
-                            } on ApiError catch (e) {
-                              _showError(e);
-                            }
-                          }
-                        }
+                          ),
+                          title: Text(area.name),
+                          subtitle: area.description != null
+                              ? Text(
+                                  area.description!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : null,
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (action) async {
+                              if (action == 'edit') {
+                                _showEditDialog(area);
+                              } else if (action == 'delete') {
+                                final confirm = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: Text(ctx.l10n.areaDeleteTitle),
+                                    content: Text(ctx.l10n.areaDeleteMessage),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(ctx, false),
+                                        child: Text(ctx.l10n.areaCancel),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () =>
+                                            Navigator.pop(ctx, true),
+                                        child: Text(ctx.l10n.areaDeleteAction),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (confirm == true) {
+                                  try {
+                                    await ref
+                                        .read(areaListProvider.notifier)
+                                        .delete(area.uid);
+                                  } on ApiError catch (e) {
+                                    _showError(e);
+                                  }
+                                }
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Text(context.l10n.areaEditAction),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(context.l10n.areaDeleteAction),
+                              ),
+                            ],
+                          ),
+                          onTap: () => _showEditDialog(area),
+                        );
                       },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'edit',
-                          child: Text(context.l10n.areaEditAction),
-                        ),
-                        PopupMenuItem(
-                          value: 'delete',
-                          child: Text(context.l10n.areaDeleteAction),
-                        ),
-                      ],
                     ),
-                    onTap: () => _showEditDialog(area),
-                  );
-                },
+                  ),
+                ],
               ),
             ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: AppFab(
         onPressed: _showCreateDialog,
         tooltip: context.l10n.areaAddTooltip,
-        child: const Icon(Icons.add_rounded),
+        icon: const Icon(Icons.add_rounded),
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../domain/recurrence/recurrence_rule.dart';
 import '../domain/task.dart';
 import '../quick_add/recurrence_text.dart';
 import 'date_time_pickers.dart';
+import 'task_sheet.dart';
 
 /// Opens the full recurrence editor. Resolves to the edited rule (which may be
 /// [RecurrenceRule.none]), or null when dismissed.
@@ -19,11 +20,9 @@ Future<RecurrenceRule?> showRecurrenceEditorSheet(
   BuildContext context, {
   required RecurrenceRule initial,
   required CalendarDate anchor,
-}) => showModalBottomSheet<RecurrenceRule>(
+}) => showTaskSheet<RecurrenceRule>(
   context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
+  padding: EdgeInsets.zero,
   builder: (_) => RecurrenceEditorSheet(initial: initial, anchor: anchor),
 );
 

@@ -51,6 +51,7 @@ dependencies:
   collection: ^1.19.1
 
   material_ui: ^1.7.0
+  m3e_core: ^1.1.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

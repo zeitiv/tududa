@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:m3e_core/m3e_core.dart';
 
+import '../../common/widgets/loading_indicator.dart';
 import '../../core/api/patch.dart';
+import '../../core/design/motion.dart';
+import '../../core/design/typography.dart';
 import '../../core/design/tokens.dart';
 import '../../core/time/calendar_date.dart';
 import '../../core/time/date_formatters.dart';
@@ -78,7 +82,7 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
         child: queue == null
             ? (async.hasError
                   ? Center(child: Text(l10n.todayErrorTitle))
-                  : const Center(child: CircularProgressIndicator()))
+                  : const Center(child: AppLoadingIndicator()))
             : _index >= queue.length
             ? _Summary(
                 total: queue.length,
@@ -117,9 +121,18 @@ class _DailyReviewScreenState extends ConsumerState<DailyReviewScreen> {
     return ListView(
       padding: EdgeInsets.all(tokens.space6),
       children: [
-        LinearProgressIndicator(
-          value: _index / queue.length,
-          borderRadius: BorderRadius.circular(tokens.radiusFull),
+        // Prominent, celebratory progress: the M3E wavy indicator. The wave
+        // stands still with reduce motion. The text below announces it.
+        ExcludeSemantics(
+          child: M3ELinearWavyProgressIndicator(
+            key: const Key('review.bar'),
+            value: _index / queue.length,
+            color: theme.colorScheme.primary,
+            backgroundColor: theme.colorScheme.secondaryContainer,
+            waveSpeed: AppMotion.of(context).reduced
+                ? 0
+                : M3EProgressIndicatorDefaults.linearWaveSpeed,
+          ),
         ),
         SizedBox(height: tokens.space2),
         Text(
@@ -244,7 +257,7 @@ class _Summary extends StatelessWidget {
             SizedBox(height: tokens.space3),
             Text(
               total == 0 ? l10n.reviewSummaryEmpty : l10n.reviewSummaryTitle,
-              style: theme.textTheme.titleLarge,
+              style: context.heroText.headlineSmall,
               textAlign: TextAlign.center,
             ),
             SizedBox(height: tokens.space3),

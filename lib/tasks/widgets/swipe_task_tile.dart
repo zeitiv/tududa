@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -12,18 +13,21 @@ import '../domain/task.dart';
 import '../domain/task_labels.dart';
 import '../providers/task_provider.dart';
 import 'postpone_sheet.dart';
+import 'task_sheet.dart';
 
 /// The one-task actions behind swipe, the overflow menu and the accessibility
 /// actions, each followed by an undo snackbar.
 class TaskQuickActions {
   const TaskQuickActions._();
 
-  /// Completes the task, or reopens it when it is done.
+  /// Completes the task, or reopens it when it is done. Completing gives a
+  /// light haptic tick (a meaningful action; reopening stays silent).
   static Future<void> toggleComplete(
     BuildContext context,
     WidgetRef ref,
     Task task,
   ) async {
+    if (!task.isCompleted) HapticFeedback.lightImpact();
     final r = await ref.read(taskActionsProvider).toggleComplete(task);
     if (!context.mounted || r.undo == null) return;
     final l = context.l10n;
@@ -79,9 +83,8 @@ class TaskQuickActions {
 Future<Priority?> showPrioritySheet(
   BuildContext context, {
   Priority? current,
-}) => showModalBottomSheet<Priority>(
+}) => showTaskSheet<Priority>(
   context: context,
-  showDragHandle: true,
   builder: (ctx) => SafeArea(
     child: Column(
       mainAxisSize: MainAxisSize.min,

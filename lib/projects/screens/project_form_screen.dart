@@ -12,6 +12,8 @@ import '../providers/project_provider.dart';
 import '../../areas/models/area_model.dart';
 import '../../areas/providers/area_provider.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../common/widgets/async_states.dart';
+import '../../common/widgets/connected_toggle_group.dart';
 
 /// Project create/edit form.
 class ProjectFormScreen extends ConsumerStatefulWidget {
@@ -152,7 +154,7 @@ class _ProjectFormScreenState extends ConsumerState<ProjectFormScreen> {
         ],
       ),
       body: _isLoading && _isEdit
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingState())
           : Form(
               key: _formKey,
               child: ListView(
@@ -256,28 +258,28 @@ class _ProjectFormScreenState extends ConsumerState<ProjectFormScreen> {
                     style: theme.textTheme.labelLarge,
                   ),
                   const SizedBox(height: 8),
-                  SegmentedButton<String?>(
-                    segments: [
-                      ButtonSegment(
+                  ConnectedToggleGroup<String?>(
+                    semanticLabel: strings.projectPriority,
+                    options: [
+                      ToggleOption(
                         value: null,
-                        label: Text(strings.projectPriorityNone),
+                        label: strings.projectPriorityNone,
                       ),
-                      ButtonSegment(
+                      ToggleOption(
                         value: 'low',
-                        label: Text(strings.projectPriorityLow),
+                        label: strings.projectPriorityLow,
                       ),
-                      ButtonSegment(
+                      ToggleOption(
                         value: 'medium',
-                        label: Text(strings.projectPriorityMedium),
+                        label: strings.projectPriorityMedium,
                       ),
-                      ButtonSegment(
+                      ToggleOption(
                         value: 'high',
-                        label: Text(strings.projectPriorityHigh),
+                        label: strings.projectPriorityHigh,
                       ),
                     ],
-                    selected: {_priority},
-                    onSelectionChanged: (v) =>
-                        setState(() => _priority = v.first),
+                    selected: _priority,
+                    onChanged: (v) => setState(() => _priority = v),
                   ),
                   const SizedBox(height: 16),
 

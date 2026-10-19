@@ -25,6 +25,9 @@ import '../widgets/api_error_message.dart';
 import '../widgets/date_time_pickers.dart';
 import '../widgets/recurrence_editor_sheet.dart';
 import '../widgets/task_field_chips.dart';
+import '../widgets/task_sheet.dart';
+import '../../common/widgets/connected_toggle_group.dart';
+import '../../common/widgets/loading_indicator.dart';
 import '../../common/widgets/markdown_style.dart';
 
 /// Task create/edit form.
@@ -452,7 +455,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
           ],
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: AppLoadingIndicator())
             : Align(
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
@@ -758,22 +761,23 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                                   style: theme.textTheme.labelLarge,
                                 ),
                               ),
-                              SegmentedButton<bool>(
+                              ConnectedToggleGroup<bool>(
                                 key: const Key('formNoteMode'),
-                                showSelectedIcon: false,
-                                segments: [
-                                  ButtonSegment(
+                                expand: false,
+                                semanticLabel: l.taskFormNoteLabel,
+                                options: [
+                                  ToggleOption(
                                     value: false,
-                                    label: Text(l.noteV2ModeEdit),
+                                    label: l.noteV2ModeEdit,
                                   ),
-                                  ButtonSegment(
+                                  ToggleOption(
                                     value: true,
-                                    label: Text(l.noteV2ModePreview),
+                                    label: l.noteV2ModePreview,
                                   ),
                                 ],
-                                selected: {_notePreview},
-                                onSelectionChanged: (s) =>
-                                    setState(() => _notePreview = s.first),
+                                selected: _notePreview,
+                                onChanged: (v) =>
+                                    setState(() => _notePreview = v),
                               ),
                             ],
                           ),
@@ -821,11 +825,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     required List<({T value, String label})> options,
   }) {
     final l = context.l10n;
-    return showModalBottomSheet<({T? value})>(
+    return showTaskSheet<({T? value})>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (ctx) => ListView(
         shrinkWrap: true,
         children: [

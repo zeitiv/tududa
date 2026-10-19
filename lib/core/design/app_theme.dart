@@ -6,6 +6,7 @@ import 'typography.dart';
 
 export 'tokens.dart'
     show AppTokens, AppTokensContext, AppContrast, DensityLevel;
+export 'typography.dart' show AppEmphasizedText, EmphasizedTextContext;
 
 /// Brand seed colour.
 const Color kSeedColor = Color(0xFF0D9488);
@@ -154,7 +155,7 @@ ThemeData buildTheme({
     visualDensity: visualDensity,
     materialTapTargetSize: MaterialTapTargetSize.padded,
     scaffoldBackgroundColor: s.surface,
-    extensions: [tokens],
+    extensions: [tokens, AppEmphasizedText(buildEmphasizedTextTheme(text))],
     pageTransitionsTheme: reduceMotion
         ? const PageTransitionsTheme(
             builders: {
@@ -177,8 +178,12 @@ ThemeData buildTheme({
       foregroundColor: s.onSurface,
       titleTextStyle: text.titleLarge?.copyWith(color: s.onSurface),
     ),
+    // M3E flexible navigation bar: the shorter 64dp bar with labels under
+    // the icons (m3e_core has no navigation bar of its own).
     navigationBarTheme: NavigationBarThemeData(
-      height: 72,
+      height: 64,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      indicatorShape: const StadiumBorder(),
       elevation: 2,
       backgroundColor: s.surfaceContainer,
       surfaceTintColor: Colors.transparent,

@@ -58,7 +58,8 @@ void main() {
           ? 'Fügen Sie Aufgaben über die Schnelleingabe hinzu.'
           : 'Add tasks with quick add.',
     ),
-    height: 260,
+    // Emphasized (M3E) headline: the German title wraps to two lines.
+    height: 300,
   );
   goldenCase(
     'async_offline',

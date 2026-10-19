@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:m3e_core/m3e_core.dart';
 
 import '../../common/undo/undo_controller.dart';
 import '../../core/api/patch.dart' show Patch;
+import '../../core/design/motion.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../tags/providers/tag_provider.dart';
 import '../data/task_patch.dart';
@@ -12,9 +14,15 @@ import '../providers/task_provider.dart';
 import 'postpone_sheet.dart';
 import 'selection_controller.dart';
 import 'swipe_task_tile.dart' show showPrioritySheet;
+import 'task_sheet.dart';
 
-/// Bottom bar for the tasks picked in selection mode: count, clear and the
-/// bulk actions. Hidden while nothing is selected, so list screens can place
+enum _More { priority, move, tag }
+
+/// M3E floating toolbar for the tasks picked in selection mode: clear, count
+/// and the bulk actions (vibrant colours: it is the screen's contextual
+/// focus while selecting). Less frequent actions sit in an overflow menu so
+/// the toolbar fits a phone width; at large text sizes it scrolls instead of
+/// overflowing. Hidden while nothing is selected, so list screens can place
 /// it unconditionally (e.g. `bottomNavigationBar: const BulkActionBar()`).
 class BulkActionBar extends ConsumerWidget {
   const BulkActionBar({super.key});
@@ -24,72 +32,101 @@ class BulkActionBar extends ConsumerWidget {
     final selected = ref.watch(taskSelectionProvider);
     if (selected.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final colors = M3EFloatingToolbarDefaults.vibrantColors(context);
     final selection = ref.read(taskSelectionProvider.notifier);
 
     Widget action(IconData icon, String label, VoidCallback onTap) =>
         IconButton(
           icon: Icon(icon),
           tooltip: label,
+          color: colors.toolbarContentColor,
           onPressed: onTap,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
         );
 
-    return Material(
-      color: scheme.surfaceContainerHigh,
-      elevation: 3,
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Row(
-            children: [
-              action(Icons.close, l.bulkClear, selection.clear),
-              Text(
-                l.bulkSelectedCount(selected.length),
-                style: Theme.of(context).textTheme.titleSmall,
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        action(Icons.close, l.bulkClear, selection.clear),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: Text(
+            l.bulkSelectedCount(selected.length),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: colors.toolbarContentColor),
+          ),
+        ),
+        M3EFloatingToolbarDivider(
+          color: colors.toolbarContentColor.withValues(alpha: 0.3),
+        ),
+        action(
+          Icons.check_circle_outline,
+          l.bulkComplete,
+          () => _complete(context, ref),
+        ),
+        action(
+          Icons.schedule_send_outlined,
+          l.bulkPostpone,
+          () => _postpone(context, ref),
+        ),
+        action(Icons.delete_outline, l.bulkDelete, () => _delete(context, ref)),
+        PopupMenuButton<_More>(
+          tooltip: l.tileMenu,
+          icon: Icon(Icons.more_vert, color: colors.toolbarContentColor),
+          onSelected: (m) => switch (m) {
+            _More.priority => _priority(context, ref),
+            _More.move => _moveToProject(context, ref),
+            _More.tag => _tag(context, ref),
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: _More.priority,
+              child: ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(l.bulkPriority),
               ),
-              const SizedBox(width: 8),
-              Expanded(
+            ),
+            PopupMenuItem(
+              value: _More.move,
+              child: ListTile(
+                leading: const Icon(Icons.drive_file_move_outline),
+                title: Text(l.bulkMoveProject),
+              ),
+            ),
+            PopupMenuItem(
+              value: _More.tag,
+              child: ListTile(
+                leading: const Icon(Icons.sell_outlined),
+                title: Text(l.bulkTag),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: LayoutBuilder(
+          builder: (context, c) => Center(
+            heightFactor: 1,
+            child: M3EHorizontalFloatingToolbar(
+              expanded: true,
+              decoration: M3EFloatingToolbarDecoration(
+                colors: colors,
+                motion: AppMotion.of(context).spatial,
+              ),
+              content: ConstrainedBox(
+                // Toolbar content padding is 8dp per side.
+                constraints: BoxConstraints(maxWidth: c.maxWidth - 16),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      action(
-                        Icons.check_circle_outline,
-                        l.bulkComplete,
-                        () => _complete(context, ref),
-                      ),
-                      action(
-                        Icons.schedule_send_outlined,
-                        l.bulkPostpone,
-                        () => _postpone(context, ref),
-                      ),
-                      action(
-                        Icons.flag_outlined,
-                        l.bulkPriority,
-                        () => _priority(context, ref),
-                      ),
-                      action(
-                        Icons.drive_file_move_outline,
-                        l.bulkMoveProject,
-                        () => _moveToProject(context, ref),
-                      ),
-                      action(
-                        Icons.sell_outlined,
-                        l.bulkTag,
-                        () => _tag(context, ref),
-                      ),
-                      action(
-                        Icons.delete_outline,
-                        l.bulkDelete,
-                        () => _delete(context, ref),
-                      ),
-                    ],
-                  ),
+                  child: content,
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -150,10 +187,8 @@ class BulkActionBar extends ConsumerWidget {
     final projects = ref.read(projectOptionsProvider).value ?? const [];
     final l = context.l10n;
     // A ProjectOption is wrapped so "no project" (null) differs from dismiss.
-    final picked = await showModalBottomSheet<({ProjectOption? project})>(
+    final picked = await showTaskSheet<({ProjectOption? project})>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -186,10 +221,8 @@ class BulkActionBar extends ConsumerWidget {
 
   Future<void> _tag(BuildContext context, WidgetRef ref) async {
     final tags = ref.read(tagListProvider).value ?? const [];
-    final name = await showModalBottomSheet<String>(
+    final name = await showTaskSheet<String>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: ListView(
           shrinkWrap: true,

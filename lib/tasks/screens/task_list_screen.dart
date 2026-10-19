@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../common/widgets/app_pull_to_refresh.dart';
 import '../../common/widgets/async_states.dart';
+import '../../common/widgets/segmented_group.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_handler.dart' show SyncReason;
 import '../../core/time/calendar_date.dart';
@@ -163,8 +165,10 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
     final (icon, emptyTitle, emptyHint) = _empty();
     return Scaffold(
       appBar: AppBar(title: Text(_title())),
+      // The floating toolbar hovers over the list's bottom padding.
+      extendBody: true,
       bottomNavigationBar: const BulkActionBar(),
-      body: RefreshIndicator(
+      body: AppPullToRefresh(
         onRefresh: _refresh,
         child: AsyncStateView<List<Task>>(
           value: async,
@@ -180,72 +184,90 @@ class _TaskListScreenState extends ConsumerState<TaskListScreen> {
 
   Widget _buildList(BuildContext context, List<Task> tasks) {
     final l = context.l10n;
-    final children = <Widget>[];
+    final slivers = <Widget>[];
+    Widget box(Widget w) => SliverToBoxAdapter(child: w);
 
     switch (widget.view) {
       case TaskListView.upcoming:
         final today = ref.watch(taskDayProvider).date;
         final fmt = DateFormats(Localizations.localeOf(context));
         for (final g in groupTasksByDay(tasks)) {
-          children.add(
-            _DayHeader(
-              key: ValueKey('day-${g.day?.toIso() ?? 'none'}'),
-              title: g.day == null
-                  ? l.listNoDate
-                  : today.daysUntil(g.day!) <= 1
-                  ? fmt.relativeDay(g.day!, today, l)
-                  : fmt.weekdayName(g.day!.weekday, style: WeekdayStyle.long),
-              subtitle: g.day == null ? null : fmt.mediumDate(g.day!),
+          slivers.add(
+            box(
+              _DayHeader(
+                key: ValueKey('day-${g.day?.toIso() ?? 'none'}'),
+                title: g.day == null
+                    ? l.listNoDate
+                    : today.daysUntil(g.day!) <= 1
+                    ? fmt.relativeDay(g.day!, today, l)
+                    : fmt.weekdayName(g.day!.weekday, style: WeekdayStyle.long),
+                subtitle: g.day == null ? null : fmt.mediumDate(g.day!),
+              ),
             ),
           );
-          children.addAll([for (final t in g.tasks) _tile(t)]);
+          slivers.add(_group(g.tasks));
         }
-        children.add(InlineAddRow(defaultDue: today.addDays(1)));
+        slivers.add(box(InlineAddRow(defaultDue: today.addDays(1))));
       case TaskListView.overdue:
-        children.add(
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: TextButton.icon(
-                key: const ValueKey('reschedule-all'),
-                onPressed: _rescheduling ? null : () => _rescheduleAll(tasks),
-                icon: const Icon(Icons.event_repeat_outlined),
-                label: Text(l.listRescheduleAll),
+        slivers.add(
+          box(
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: TextButton.icon(
+                  key: const ValueKey('reschedule-all'),
+                  onPressed: _rescheduling ? null : () => _rescheduleAll(tasks),
+                  icon: const Icon(Icons.event_repeat_outlined),
+                  label: Text(l.listRescheduleAll),
+                ),
               ),
             ),
           ),
         );
-        children.addAll([for (final t in tasks) _tile(t)]);
+        slivers.add(_group(tasks));
       case TaskListView.someday:
-        children.addAll([for (final t in tasks) _tile(t)]);
-        children.add(const InlineAddRow());
+        slivers.add(box(const SizedBox(height: 8)));
+        slivers.add(_group(tasks));
+        slivers.add(box(const InlineAddRow()));
       case TaskListView.completed:
         final shown = tasks.take(_completedShown).toList();
-        children.addAll([for (final t in shown) _tile(t)]);
+        slivers.add(box(const SizedBox(height: 8)));
+        slivers.add(_group(shown));
         if (shown.length < tasks.length) {
-          children.add(
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Center(
-                child: TextButton(
-                  key: const ValueKey('load-more'),
-                  onPressed: () =>
-                      setState(() => _completedShown += completedPageSize),
-                  child: Text(l.listLoadMore),
+          slivers.add(
+            box(
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Center(
+                  child: TextButton(
+                    key: const ValueKey('load-more'),
+                    onPressed: () =>
+                        setState(() => _completedShown += completedPageSize),
+                    child: Text(l.listLoadMore),
+                  ),
                 ),
               ),
             ),
           );
         }
     }
+    slivers.add(box(const SizedBox(height: 96)));
 
-    return ListView(
+    return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: 96),
-      children: children,
+      slivers: slivers,
     );
   }
+
+  /// One M3E segmented group of compact task rows, built lazily.
+  Widget _group(List<Task> tasks) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    sliver: SliverSegmentedList(
+      itemCount: tasks.length,
+      itemBuilder: (context, i) => _tile(tasks[i]),
+    ),
+  );
 
   Widget _tile(Task t) =>
       TaskTile(key: ValueKey('task-${t.uid.value}'), task: t);
@@ -264,7 +286,7 @@ class _DayHeader extends StatelessWidget {
       header: true,
       child: Container(
         color: theme.colorScheme.surface,
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        padding: const EdgeInsets.fromLTRB(28, 20, 28, 8),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 8,

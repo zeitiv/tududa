@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../common/widgets/async_states.dart';
+import '../../common/widgets/segmented_group.dart';
 import '../../common/widgets/surface_card.dart';
 import '../../core/design/tokens.dart';
 import '../../l10n/l10n_ext.dart';
@@ -237,6 +239,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       );
     }
     if (state.results.isEmpty) {
+      if (state.phase == SearchPhase.loading) {
+        return const Center(child: LoadingState());
+      }
       if (state.phase != SearchPhase.data) return const SizedBox.shrink();
       return Center(
         child: Padding(
@@ -269,16 +274,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
           ),
-          SurfaceCard(
-            child: Material(
-              type: MaterialType.transparency,
-              child: Column(
-                children: [
-                  for (final hit in e.value)
-                    _HitRow(hit: hit, onTap: () => _open(hit)),
-                ],
-              ),
-            ),
+          SegmentedGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final hit in e.value)
+                _HitRow(hit: hit, onTap: () => _open(hit)),
+            ],
           ),
         ],
       ],
@@ -320,27 +321,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           ],
         ),
-        SurfaceCard(
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              children: [
-                for (final q in recent)
-                  ListTile(
-                    key: Key('search.recent.$q'),
-                    leading: const Icon(Icons.history),
-                    title: Text(q),
-                    onTap: () => _setText(q, immediate: true),
-                    trailing: IconButton(
-                      tooltip: l10n.searchRemoveRecent,
-                      icon: const Icon(Icons.close),
-                      onPressed: () =>
-                          ref.read(recentSearchesProvider.notifier).remove(q),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        SegmentedGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            for (final q in recent)
+              ListTile(
+                key: Key('search.recent.$q'),
+                leading: const Icon(Icons.history),
+                title: Text(q),
+                onTap: () => _setText(q, immediate: true),
+                trailing: IconButton(
+                  tooltip: l10n.searchRemoveRecent,
+                  icon: const Icon(Icons.close),
+                  onPressed: () =>
+                      ref.read(recentSearchesProvider.notifier).remove(q),
+                ),
+              ),
+          ],
         ),
       ],
     );

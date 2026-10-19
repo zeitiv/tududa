@@ -223,7 +223,8 @@ void main() {
     await tester.runAsync(rig.init);
     await openForm(tester);
     await tester.enterText(find.byKey(const Key('formNote')), '**bold**');
-    await tester.tap(find.text(en.noteV2ModePreview));
+    // The M3E toggle group also lays out an invisible measuring copy.
+    await tester.tap(find.text(en.noteV2ModePreview).hitTestable());
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('formNotePreview')), findsOneWidget);
     expect(find.text('bold'), findsOneWidget);

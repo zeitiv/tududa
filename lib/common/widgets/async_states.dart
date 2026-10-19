@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/design/typography.dart';
 import '../../core/sync/sync_status.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../tasks/widgets/api_error_message.dart';
+import 'loading_indicator.dart';
+
+export 'loading_indicator.dart' show AppLoadingIndicator;
 
 bool _reduceMotion(BuildContext context) =>
     MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
-/// Renders an [AsyncValue] as loading skeleton, error-with-retry, offline,
+/// Renders an [AsyncValue] as loading indicator, error-with-retry, offline,
 /// empty or data. Stale data wins: once a value exists it is shown even while
 /// reloading or after a failed refresh.
 ///
 /// The non-data states scroll (always scrollable), so a surrounding
-/// `RefreshIndicator` keeps working on them.
+/// `AppPullToRefresh` keeps working on them.
 class AsyncStateView<T> extends ConsumerWidget {
   const AsyncStateView({
     super.key,
@@ -42,7 +46,7 @@ class AsyncStateView<T> extends ConsumerWidget {
   final Widget? emptyAction;
   final VoidCallback? onRetry;
 
-  /// Replaces the default [SkeletonList].
+  /// Replaces the default [LoadingState] (M3E loading indicator).
   final Widget? loading;
 
   @override
@@ -54,7 +58,7 @@ class AsyncStateView<T> extends ConsumerWidget {
           child: ErrorState(error: v.error!, onRetry: onRetry),
         );
       }
-      return loading ?? const SkeletonList();
+      return loading ?? const ScrollableState(child: LoadingState());
     }
     final d = v.requireValue;
     final empty = isEmpty?.call(d) ?? (d is Iterable && d.isEmpty);
@@ -92,7 +96,24 @@ class ScrollableState extends StatelessWidget {
   );
 }
 
-/// Icon, title, optional hint and optional action.
+/// Short indeterminate wait for a whole screen or section: the M3E
+/// shape-morphing loading indicator, centred (static with reduce motion).
+///
+/// Set [contained] when it sits on top of existing content.
+class LoadingState extends StatelessWidget {
+  const LoadingState({super.key, this.contained = false});
+
+  final bool contained;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(32),
+    child: AppLoadingIndicator(contained: contained),
+  );
+}
+
+/// Icon, title, optional hint and optional action. The title uses the
+/// emphasized (M3E) headline style: empty states are hero moments.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -119,7 +140,7 @@ class EmptyState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             title,
-            style: theme.textTheme.titleMedium,
+            style: context.heroText.titleLarge,
             textAlign: TextAlign.center,
           ),
           if (hint != null) ...[
@@ -183,6 +204,9 @@ class ErrorState extends StatelessWidget {
 }
 
 /// Placeholder rows that pulse gently; static when animations are disabled.
+///
+/// No longer the default loading state (that is [LoadingState]); kept for
+/// places where the final layout is known and a skeleton avoids a jump.
 class SkeletonList extends StatefulWidget {
   const SkeletonList({super.key, this.rows = 6});
 

@@ -51,7 +51,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('LISTS & MORE'), findsOneWidget);
+      expect(find.text('Lists & more'), findsOneWidget);
       expect(find.text('Tags'), findsOneWidget);
       await tester.tap(find.widgetWithText(ListTile, e.key).first);
       await tester.pumpAndSettle();

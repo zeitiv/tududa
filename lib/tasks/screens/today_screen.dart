@@ -6,7 +6,10 @@ import '../../search/command_palette/command_palette.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../common/widgets/surface_card.dart';
+import '../../common/widgets/app_pull_to_refresh.dart';
+import '../../common/widgets/loading_indicator.dart';
+import '../../common/widgets/segmented_group.dart';
+import '../../core/design/typography.dart';
 import '../../core/design/tokens.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_handler.dart';
@@ -58,7 +61,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.todayTitle),
+        // Top-level tab title: an M3E emphasized hero style.
+        title: Text(l10n.todayTitle, style: context.heroText.headlineSmall),
         actions: [
           IconButton(
             key: const Key('today.focus'),
@@ -93,7 +97,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: AppPullToRefresh(
         onRefresh: _refresh,
         child: switch (async) {
           AsyncError(:final error) when sections == null => _scrollable([
@@ -164,7 +168,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 }
 
-/// A collapsible group of tasks with its count. Keys: `today.section.<id>`
+/// A collapsible group of tasks with its count: a header row above an M3E
+/// segmented list of compact task rows. Keys: `today.section.<id>`
 /// (header) and `today.section.<id>.count`.
 class TodaySection extends StatelessWidget {
   const TodaySection({
@@ -191,55 +196,61 @@ class TodaySection extends StatelessWidget {
     final color = id == 'overdue'
         ? tokens.overdue
         : theme.colorScheme.onSurface;
-    return SurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  key: Key('today.section.$id'),
-                  onTap: onToggle,
-                  borderRadius: BorderRadius.circular(tokens.radiusMedium),
-                  child: Padding(
-                    padding: EdgeInsets.all(tokens.space3),
-                    child: Row(
-                      children: [
-                        Icon(
-                          collapsed ? Icons.chevron_right : Icons.expand_more,
-                          color: color,
-                        ),
-                        SizedBox(width: tokens.space2),
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: color,
-                            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: InkWell(
+                key: Key('today.section.$id'),
+                onTap: onToggle,
+                borderRadius: BorderRadius.circular(tokens.radiusMedium),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.space2,
+                    vertical: tokens.space3,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        collapsed ? Icons.chevron_right : Icons.expand_more,
+                        color: color,
+                      ),
+                      SizedBox(width: tokens.space2),
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: color,
                           ),
                         ),
-                        SizedBox(width: tokens.space2),
-                        Text(
-                          '${tasks.length}',
-                          key: Key('today.section.$id.count'),
-                          style: theme.textTheme.labelMedium,
-                        ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(width: tokens.space2),
+                      Text(
+                        '${tasks.length}',
+                        key: Key('today.section.$id.count'),
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    ],
                   ),
                 ),
               ),
-              // Flexible: at large text sizes the button wraps instead of
-              // overflowing the card.
-              if (action != null) Flexible(child: action!),
+            ),
+            // Flexible: at large text sizes the button wraps instead of
+            // overflowing the card.
+            if (action != null) Flexible(child: action!),
+          ],
+        ),
+        if (!collapsed)
+          SegmentedGroup(
+            margin: EdgeInsets.zero,
+            children: [
+              for (final t in tasks)
+                TaskTile(key: ValueKey(t.localId ?? t.uid.value), task: t),
             ],
           ),
-          if (!collapsed)
-            for (final t in tasks)
-              TaskTile(key: ValueKey(t.localId ?? t.uid.value), task: t),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -260,7 +271,7 @@ class _TodayEmpty extends StatelessWidget {
           SizedBox(height: tokens.space3),
           Text(
             context.l10n.todayEmptyTitle,
-            style: theme.textTheme.titleMedium,
+            style: context.heroText.titleLarge,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: tokens.space1),
@@ -311,24 +322,16 @@ class _TodayError extends StatelessWidget {
   }
 }
 
+/// Short indeterminate wait: the M3E loading indicator.
 class _TodaySkeleton extends StatelessWidget {
   const _TodaySkeleton();
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
-    Widget bar(double h) => Container(
-      height: h,
-      margin: EdgeInsets.only(bottom: tokens.space3),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(tokens.radiusMedium),
-      ),
-    );
-    return Column(
+    return Padding(
       key: const Key('today.loading'),
-      children: [bar(96), bar(40), bar(56), bar(56), bar(56)],
+      padding: EdgeInsets.symmetric(vertical: context.tokens.space12),
+      child: const Center(child: AppLoadingIndicator()),
     );
   }
 }

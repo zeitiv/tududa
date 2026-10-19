@@ -13,6 +13,7 @@ import '../widgets/note_card.dart' show parseNoteColor;
 import '../../projects/providers/project_provider.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../common/widgets/markdown_style.dart';
+import '../../common/widgets/async_states.dart';
 
 /// Note editor screen (create/edit) with Markdown support.
 class NoteEditorScreen extends ConsumerStatefulWidget {
@@ -281,7 +282,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
           ],
         ),
         body: _isLoading && _isEdit
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: LoadingState())
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [

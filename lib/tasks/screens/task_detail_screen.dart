@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +21,7 @@ import '../widgets/postpone_sheet.dart';
 import '../widgets/recurrence_editor_sheet.dart';
 import '../widgets/subtask_list.dart';
 import '../widgets/task_field_chips.dart';
+import '../../common/widgets/markdown_style.dart';
 
 enum _Menu { toggle, postpone, skip, delete }
 
@@ -416,8 +417,7 @@ class _DetailBody extends ConsumerWidget {
                     key: const Key('detailNote'),
                     data: task.note!,
                     selectable: true,
-                    styleSheet: MarkdownStyleSheet.fromTheme(theme)
-                        .copyWith(p: theme.textTheme.bodyMedium),
+                    styleSheet: markdownStyleSheet(theme),
                   ),
                 ),
               ],

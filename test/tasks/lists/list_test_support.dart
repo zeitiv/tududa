@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +12,8 @@ import 'package:tududa/l10n/gen/app_localizations.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
 
 import '../offline_rig.dart';
+
+import 'package:tududa/l10n/delegates.dart';
 
 /// Pumps [home] over the in-memory [rig] with the real theme (tokens).
 Future<void> pumpWithRig(
@@ -40,11 +42,11 @@ Future<void> pumpWithRig(
         locale: locale,
         theme: buildTheme(
           brightness: Brightness.light,
-          contrast: ContrastLevel.standard,
+          contrast: AppContrast.standard,
           density: DensityLevel.comfortable,
           reduceMotion: true,
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(

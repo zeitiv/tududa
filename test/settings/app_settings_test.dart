@@ -39,7 +39,7 @@ void main() {
     await n.setLanguage(AppLanguage.de);
     await n.setThemeMode(AppThemeMode.dark);
     await n.setDynamicColor(false);
-    await n.setContrast(ContrastLevel.high);
+    await n.setContrast(AppContrast.high);
     await n.setReduceMotion(true);
     await n.setDensity(DensityLevel.compact);
     final prefs = await SharedPreferences.getInstance();
@@ -51,7 +51,7 @@ void main() {
     expect(s.language, AppLanguage.de);
     expect(s.themeMode, AppThemeMode.dark);
     expect(s.dynamicColor, isFalse);
-    expect(s.contrast, ContrastLevel.high);
+    expect(s.contrast, AppContrast.high);
     expect(s.reduceMotion, isTrue);
     expect(s.density, DensityLevel.compact);
   });

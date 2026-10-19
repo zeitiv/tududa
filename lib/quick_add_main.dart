@@ -1,16 +1,18 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/design/app_theme.dart';
+import 'core/design/legacy_color_scheme.dart';
 import 'core/sync/sync_triggers.dart';
 import 'core/time/date_formatters.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'l10n/locale_resolver.dart';
 import 'settings/providers/settings_provider.dart';
 import 'tasks/quick_add/quick_add_sheet.dart';
+import 'l10n/delegates.dart';
 
 const _channel = MethodChannel('tududa/quickadd');
 
@@ -85,26 +87,33 @@ class QuickAddApp extends ConsumerWidget {
     void close() => (onClose ?? closeQuickAdd)();
 
     return DynamicColorBuilder(
-      builder: (light, dark) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: theme(Brightness.light, light),
-        darkTheme: theme(Brightness.dark, dark),
-        themeMode: mode,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localeListResolutionCallback: (locales, supported) =>
-            resolveLocale(AppLanguage.system.code, locales ?? const []),
-        home: Builder(
-          builder: (ctx) => Scaffold(
-            backgroundColor: Colors.transparent,
-            body: _QuickAddHost(
-              reduceMotion: settings.reduceMotion,
-              onClose: close,
+      builder: (legacyLight, legacyDark) {
+        final light = fromLegacyScheme(legacyLight);
+        final dark = fromLegacyScheme(legacyDark);
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(Brightness.light, light),
+          darkTheme: theme(Brightness.dark, dark),
+          themeMode: mode,
+          locale: locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeListResolutionCallback: (locales, supported) =>
+              resolveLocale(AppLanguage.system.code, locales ?? const []),
+          home: Builder(
+            builder: (ctx) => Scaffold(
+              backgroundColor: Colors.transparent,
+              // ignore: deprecated_member_use
+              body: MaterialUiCompatibilityBridge(
+                child: _QuickAddHost(
+                  reduceMotion: settings.reduceMotion,
+                  onClose: close,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

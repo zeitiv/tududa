@@ -51,9 +51,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
       ),
       dynamicColor: prefs.getBool(_dynamicKey) ?? true,
       contrast: _byName(
-        ContrastLevel.values,
+        AppContrast.values,
         prefs.getString(_contrastKey),
-        ContrastLevel.standard,
+        AppContrast.standard,
       ),
       oled: prefs.getBool(_oledKey) ?? false,
       reduceMotion: prefs.getBool(_motionKey) ?? false,
@@ -82,7 +82,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     state = state.copyWith(dynamicColor: v);
   }
 
-  Future<void> setContrast(ContrastLevel v) async {
+  Future<void> setContrast(AppContrast v) async {
     await _prefs.setString(_contrastKey, v.name);
     state = state.copyWith(contrast: v);
   }

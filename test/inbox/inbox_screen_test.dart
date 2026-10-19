@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +16,7 @@ import 'package:tududa/settings/providers/settings_provider.dart';
 import 'package:tududa/tasks/domain/task.dart';
 import 'package:tududa/tasks/providers/task_provider.dart';
 import 'package:tududa/core/time/calendar_date.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 /// In-memory inbox: no database, so no drift streams under fake async.
 class FakeInbox extends InboxNotifier {
@@ -145,11 +146,11 @@ Future<(FakeInbox, FakeNotes)> pumpInbox(
         locale: locale,
         theme: buildTheme(
           brightness: Brightness.light,
-          contrast: ContrastLevel.standard,
+          contrast: AppContrast.standard,
           density: DensityLevel.comfortable,
           reduceMotion: false,
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(

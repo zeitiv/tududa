@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +12,7 @@ import '../providers/note_provider.dart';
 import '../widgets/note_card.dart' show parseNoteColor;
 import '../../projects/providers/project_provider.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../common/widgets/markdown_style.dart';
 
 /// Note editor screen (create/edit) with Markdown support.
 class NoteEditorScreen extends ConsumerStatefulWidget {
@@ -369,8 +370,10 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                           )
                         : MarkdownBody(
                             data: _contentController.text,
-                            styleSheet: MarkdownStyleSheet.fromTheme(theme)
-                                .copyWith(p: theme.textTheme.bodyLarge),
+                            styleSheet: markdownStyleSheet(
+                              theme,
+                              body: theme.textTheme.bodyLarge,
+                            ),
                           )
                   else
                     TextFormField(

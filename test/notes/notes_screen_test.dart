@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +13,7 @@ import 'package:tududa/notes/screens/notes_screen.dart';
 import 'package:tududa/notes/widgets/note_card.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
 import 'package:tududa/tags/domain/tag.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 class FakeNoteList extends NoteListNotifier {
   FakeNoteList(this.notes);
@@ -60,11 +61,11 @@ Future<void> pumpNotes(
         locale: locale,
         theme: buildTheme(
           brightness: brightness,
-          contrast: ContrastLevel.standard,
+          contrast: AppContrast.standard,
           density: DensityLevel.comfortable,
           reduceMotion: false,
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(

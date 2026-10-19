@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tududa/l10n/gen/app_localizations.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 /// Pumps [home] inside a ProviderScope + MaterialApp with mocked prefs.
 Future<void> pumpApp(
@@ -24,7 +25,7 @@ Future<void> pumpApp(
       ],
       child: MaterialApp(
         locale: locale ?? const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home ?? const Scaffold(body: SizedBox()),
       ),

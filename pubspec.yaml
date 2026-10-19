@@ -50,6 +50,7 @@ dependencies:
   sqlite3: ^3.7.1
   collection: ^1.19.1
 
+  material_ui: ^1.7.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

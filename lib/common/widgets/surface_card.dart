@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Solid tonal surface with an outline: the app's one card/panel container.
 ///

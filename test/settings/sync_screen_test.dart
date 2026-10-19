@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +9,8 @@ import 'package:tududa/l10n/gen/app_localizations.dart';
 import 'package:tududa/settings/screens/sync_screen.dart';
 
 import '../common/sync_ui_harness.dart';
+
+import 'package:tududa/l10n/delegates.dart';
 
 Future<void> pumpScreen(
   WidgetTester tester,
@@ -26,7 +28,7 @@ Future<void> pumpScreen(
       ],
       child: const MaterialApp(
         locale: Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: SyncScreen(),
       ),
@@ -230,7 +232,7 @@ void main() {
         ],
         child: MaterialApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)

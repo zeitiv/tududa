@@ -1,6 +1,6 @@
 import '../../core/design/tokens.dart';
 
-export '../../core/design/tokens.dart' show ContrastLevel, DensityLevel;
+export '../../core/design/tokens.dart' show AppContrast, DensityLevel;
 
 enum AppLanguage {
   system,
@@ -19,7 +19,7 @@ class AppSettings {
   final AppLanguage language;
   final AppThemeMode themeMode;
   final bool dynamicColor;
-  final ContrastLevel contrast;
+  final AppContrast contrast;
 
   /// Pure-black surfaces in dark mode (saves power on OLED screens).
   final bool oled;
@@ -32,7 +32,7 @@ class AppSettings {
     this.language = AppLanguage.system,
     this.themeMode = AppThemeMode.system,
     this.dynamicColor = true,
-    this.contrast = ContrastLevel.standard,
+    this.contrast = AppContrast.standard,
     this.oled = false,
     this.reduceMotion = false,
     this.density = DensityLevel.comfortable,
@@ -45,7 +45,7 @@ class AppSettings {
     AppLanguage? language,
     AppThemeMode? themeMode,
     bool? dynamicColor,
-    ContrastLevel? contrast,
+    AppContrast? contrast,
     bool? oled,
     bool? reduceMotion,
     DensityLevel? density,

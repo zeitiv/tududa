@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +16,7 @@ import 'package:tududa/search/command_palette/command_palette.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
 import 'package:tududa/tasks/data/offline_task_repository.dart';
 import 'package:tududa/tasks/domain/new_task.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 class _FakeSync extends SyncActions {
   _FakeSync(super.ref);
@@ -96,7 +97,7 @@ Future<void> pumpPalette(
       ],
       child: MaterialApp.router(
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)

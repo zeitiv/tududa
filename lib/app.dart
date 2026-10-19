@@ -1,5 +1,8 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
+
+import 'core/design/legacy_color_scheme.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/design/app_theme.dart';
@@ -9,6 +12,7 @@ import 'core/sync/widget_reconciler.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'l10n/locale_resolver.dart';
 import 'settings/providers/settings_provider.dart';
+import 'l10n/delegates.dart';
 
 /// Root application widget.
 class TududiApp extends ConsumerStatefulWidget {
@@ -70,7 +74,7 @@ class _TududiAppState extends ConsumerState<TududiApp>
     ThemeData theme(
       Brightness b,
       ColorScheme? dynamic, {
-      ContrastLevel? contrast,
+      AppContrast? contrast,
     }) => buildTheme(
       brightness: b,
       dynamicScheme: settings.dynamicColor ? dynamic : null,
@@ -81,42 +85,52 @@ class _TududiAppState extends ConsumerState<TududiApp>
     );
 
     return DynamicColorBuilder(
-      builder: (lightDynamic, darkDynamic) => MaterialApp.router(
-        onGenerateTitle: (context) => 'Tududa',
-        debugShowCheckedModeBanner: false,
-        theme: theme(Brightness.light, lightDynamic),
-        darkTheme: theme(Brightness.dark, darkDynamic),
-        highContrastTheme: theme(
-          Brightness.light,
-          lightDynamic,
-          contrast: ContrastLevel.high,
-        ),
-        highContrastDarkTheme: theme(
-          Brightness.dark,
-          darkDynamic,
-          contrast: ContrastLevel.high,
-        ),
-        themeMode: mode,
-        themeAnimationDuration: reduceMotion
-            ? Duration.zero
-            : kThemeAnimationDuration,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        localeListResolutionCallback: (locales, supported) =>
-            resolveLocale(AppLanguage.system.code, locales ?? const []),
-        builder: (context, child) {
-          final mq = MediaQuery.of(context);
-          // Text scaling is left untouched on purpose.
-          return MediaQuery(
-            data: mq.copyWith(
-              disableAnimations: mq.disableAnimations || reduceMotion,
-            ),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-        routerConfig: router,
-      ),
+      builder: (legacyLight, legacyDark) {
+        final lightDynamic = fromLegacyScheme(legacyLight);
+        final darkDynamic = fromLegacyScheme(legacyDark);
+        return MaterialApp.router(
+          onGenerateTitle: (context) => 'Tududa',
+          debugShowCheckedModeBanner: false,
+          theme: theme(Brightness.light, lightDynamic),
+          darkTheme: theme(Brightness.dark, darkDynamic),
+          highContrastTheme: theme(
+            Brightness.light,
+            lightDynamic,
+            contrast: AppContrast.high,
+          ),
+          highContrastDarkTheme: theme(
+            Brightness.dark,
+            darkDynamic,
+            contrast: AppContrast.high,
+          ),
+          themeMode: mode,
+          themeAnimationDuration: reduceMotion
+              ? Duration.zero
+              : kThemeAnimationDuration,
+          locale: locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeListResolutionCallback: (locales, supported) =>
+              resolveLocale(AppLanguage.system.code, locales ?? const []),
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            // Text scaling is left untouched on purpose.
+            return MediaQuery(
+              data: mq.copyWith(
+                disableAnimations: mq.disableAnimations || reduceMotion,
+              ),
+              // flutter_slidable and flutter_markdown_plus still read the legacy
+              // in-framework Theme/MaterialLocalizations. Remove once they
+              // depend on material_ui.
+              // ignore: deprecated_member_use
+              child: MaterialUiCompatibilityBridge(
+                child: child ?? const SizedBox.shrink(),
+              ),
+            );
+          },
+          routerConfig: router,
+        );
+      },
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'component_states.dart' show ensureContrast;
 
@@ -12,12 +12,12 @@ enum DensityLevel {
 }
 
 /// Contrast preference for generated colour schemes.
-enum ContrastLevel {
+enum AppContrast {
   standard(0.0),
   medium(0.5),
   high(1.0);
 
-  const ContrastLevel(this.level);
+  const AppContrast(this.level);
   final double level;
 }
 
@@ -67,10 +67,10 @@ class AppTokens extends ThemeExtension<AppTokens> {
     ColorScheme s, {
     DensityLevel density = DensityLevel.comfortable,
     bool reduceMotion = false,
-    ContrastLevel contrast = ContrastLevel.standard,
+    AppContrast contrast = AppContrast.standard,
   }) {
     final bgs = [s.surface, s.surfaceContainerHighest, s.surfaceContainerLow];
-    final min = contrast == ContrastLevel.high ? 7.0 : 4.5;
+    final min = contrast == AppContrast.high ? 7.0 : 4.5;
     final dark = s.brightness == Brightness.dark;
     // Blend a fixed-hue base slightly towards primary so it harmonises.
     Color c(int light, int darkBase) {

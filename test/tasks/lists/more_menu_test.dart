@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +7,7 @@ import 'package:tududa/l10n/gen/app_localizations.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
 import 'package:tududa/settings/screens/settings_screen.dart';
 import 'package:tududa/core/design/app_theme.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 void main() {
   const links = {
@@ -40,11 +41,11 @@ void main() {
             routerConfig: router,
             theme: buildTheme(
               brightness: Brightness.light,
-              contrast: ContrastLevel.standard,
+              contrast: AppContrast.standard,
               density: DensityLevel.comfortable,
               reduceMotion: true,
             ),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
           ),
         ),

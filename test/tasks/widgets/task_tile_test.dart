@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +23,8 @@ import 'package:tududa/tasks/widgets/task_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../offline_rig.dart';
+
+import 'package:tududa/l10n/delegates.dart';
 
 final _today = CalendarDate(2026, 10, 14);
 
@@ -81,12 +83,12 @@ void main() {
         child: MaterialApp(
           theme: buildTheme(
             brightness: Brightness.light,
-            contrast: ContrastLevel.standard,
+            contrast: AppContrast.standard,
             density: DensityLevel.comfortable,
             reduceMotion: false,
           ),
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, c) => MediaQuery(
             data: MediaQuery.of(context)

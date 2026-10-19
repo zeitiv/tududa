@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +17,8 @@ import 'package:tududa/settings/providers/settings_provider.dart';
 
 import '../support/fake_tududi/routes/notes_routes.dart';
 import 'note_test_env.dart';
+
+import 'package:tududa/l10n/delegates.dart';
 
 void main() {
   // Regression: the list opens /notes/<uid>, so the editor only ever knew the
@@ -80,7 +82,7 @@ void main() {
         ],
         child: MaterialApp.router(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
         ),
@@ -111,6 +113,8 @@ void main() {
 
       expect(find.text('Old'), findsOneWidget);
       await tester.enterText(find.text('Old'), 'Edited');
+      // Let the route transition finish so Save is on screen.
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byType(TextButton));
       await settle(tester, () => false);
       await tester.pumpAndSettle();
@@ -146,6 +150,8 @@ void main() {
     expect(find.text('Draft'), findsOneWidget);
 
     await tester.enterText(find.text('Draft'), 'Draft 2');
+    // Let the route transition finish so Save is on screen.
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.byType(TextButton));
     await tester.pumpAndSettle();
     final saved = await tester.runAsync(

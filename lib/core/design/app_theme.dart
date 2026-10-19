@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'component_states.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
 export 'tokens.dart'
-    show AppTokens, AppTokensContext, ContrastLevel, DensityLevel;
+    show AppTokens, AppTokensContext, AppContrast, DensityLevel;
 
 /// Brand seed colour.
 const Color kSeedColor = Color(0xFF0D9488);
@@ -28,7 +28,7 @@ class _NoTransitionsBuilder extends PageTransitionsBuilder {
 ColorScheme buildColorScheme({
   required Brightness brightness,
   ColorScheme? dynamicScheme,
-  ContrastLevel contrast = ContrastLevel.standard,
+  AppContrast contrast = AppContrast.standard,
   bool oled = false,
 }) {
   final scheme = _baseColorScheme(brightness, dynamicScheme, contrast);
@@ -52,7 +52,7 @@ ColorScheme _blackSurfaces(ColorScheme s) => s.copyWith(
 ColorScheme _baseColorScheme(
   Brightness brightness,
   ColorScheme? dynamicScheme,
-  ContrastLevel contrast,
+  AppContrast contrast,
 ) {
   if (dynamicScheme != null) {
     // Minimal harmonisation: make sure the scheme matches the brightness and
@@ -80,7 +80,7 @@ ColorScheme _baseColorScheme(
 ThemeData buildTheme({
   required Brightness brightness,
   ColorScheme? dynamicScheme,
-  required ContrastLevel contrast,
+  required AppContrast contrast,
   required DensityLevel density,
   required bool reduceMotion,
   bool oled = false,

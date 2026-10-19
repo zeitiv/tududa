@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bundled variable Inter (wght axis). CJK glyphs fall back to the system font.
 const String kFontFamily = 'Inter';

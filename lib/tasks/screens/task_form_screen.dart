@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +25,7 @@ import '../widgets/api_error_message.dart';
 import '../widgets/date_time_pickers.dart';
 import '../widgets/recurrence_editor_sheet.dart';
 import '../widgets/task_field_chips.dart';
+import '../../common/widgets/markdown_style.dart';
 
 /// Task create/edit form.
 class TaskFormScreen extends ConsumerStatefulWidget {
@@ -786,9 +787,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                                 : MarkdownBody(
                                     key: const Key('formNotePreview'),
                                     data: _noteText,
-                                    styleSheet: MarkdownStyleSheet.fromTheme(
-                                      theme,
-                                    ).copyWith(p: theme.textTheme.bodyMedium),
+                                    styleSheet: markdownStyleSheet(theme),
                                   )
                           else
                             TextFormField(

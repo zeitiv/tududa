@@ -1,5 +1,5 @@
 import 'package:alchemist/alchemist.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tududa/core/design/app_theme.dart';
 import 'package:tududa/core/time/calendar_date.dart';
 import 'package:tududa/core/time/date_formatters.dart';
-import 'package:tududa/l10n/gen/app_localizations.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
 import 'package:tududa/tasks/providers/task_provider.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 // Golden tests (alchemist). CI goldens only: font-blocks (Ahem), so they are
 // deterministic across operating systems; platform goldens are disabled in
@@ -51,13 +51,13 @@ Widget goldenFrame(
     child: Theme(
       data: buildTheme(
         brightness: brightness,
-        contrast: ContrastLevel.standard,
+        contrast: AppContrast.standard,
         density: DensityLevel.comfortable,
         reduceMotion: true,
       ),
       child: Localizations(
         locale: locale,
-        delegates: AppLocalizations.localizationsDelegates,
+        delegates: appLocalizationsDelegates,
         child: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(

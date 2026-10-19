@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +24,8 @@ import 'package:tududa/tasks/domain/new_task.dart';
 import 'package:tududa/tasks/domain/task.dart';
 
 import '../tasks/offline_rig.dart';
+
+import 'package:tududa/l10n/delegates.dart';
 
 /// Shared harness of the accessibility tests: pumps a screen over the
 /// in-memory offline stack (real theme, real l10n), in a given brightness,
@@ -173,11 +175,11 @@ Future<void> pumpA11y(
         locale: locale,
         theme: buildTheme(
           brightness: brightness,
-          contrast: ContrastLevel.standard,
+          contrast: AppContrast.standard,
           density: DensityLevel.comfortable,
           reduceMotion: true,
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
@@ -324,11 +326,11 @@ Future<void> pumpA11yApp(
             locale: locale,
             theme: buildTheme(
               brightness: brightness,
-              contrast: ContrastLevel.standard,
+              contrast: AppContrast.standard,
               density: DensityLevel.comfortable,
               reduceMotion: true,
             ),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
             builder: (context, child) => MediaQuery(

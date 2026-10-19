@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +12,8 @@ import 'package:tududa/core/sync/sync_engine.dart';
 import 'package:tududa/tasks/domain/task.dart';
 
 import '../offline_rig.dart';
+
+import 'package:tududa/l10n/delegates.dart';
 
 /// Like testWidgets, then unmounts the tree and lets drift's stream cleanup
 /// timers run so none is left pending.
@@ -63,11 +65,11 @@ Future<void> pumpOffline(
         locale: locale,
         theme: buildTheme(
           brightness: Brightness.light,
-          contrast: ContrastLevel.standard,
+          contrast: AppContrast.standard,
           density: DensityLevel.comfortable,
           reduceMotion: true,
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(

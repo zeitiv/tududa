@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +12,7 @@ import 'package:tududa/search/domain/search_result.dart';
 import 'package:tududa/search/providers/search_provider.dart';
 import 'package:tududa/search/screens/search_screen.dart';
 import 'package:tududa/settings/providers/settings_provider.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 class _FakeController extends SearchNotifier {
   _FakeController(this.initial);
@@ -71,11 +72,11 @@ Future<({GoRouter router, _FakeController ctl})> pump(
         locale: locale,
         theme: buildTheme(
           brightness: Brightness.light,
-          contrast: ContrastLevel.standard,
+          contrast: AppContrast.standard,
           density: DensityLevel.comfortable,
           reduceMotion: false,
         ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
         builder: (context, child) => MediaQuery(

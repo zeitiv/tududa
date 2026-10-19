@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +11,7 @@ import 'package:tududa/settings/providers/settings_provider.dart';
 import 'package:tududa/tasks/domain/task.dart';
 import 'package:tududa/tasks/providers/task_provider.dart';
 import 'package:tududa/tasks/widgets/task_tile.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 /// Build / scroll budget for a 1,000-row task list (plain widget test, no
 /// device). The budgets are deliberately generous (shared CI runners are
@@ -63,11 +64,11 @@ void main() {
         child: MaterialApp(
           theme: buildTheme(
             brightness: Brightness.light,
-            contrast: ContrastLevel.standard,
+            contrast: AppContrast.standard,
             density: DensityLevel.comfortable,
             reduceMotion: false,
           ),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ListView.builder(

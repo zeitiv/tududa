@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../common/widgets/sync_indicator.dart' show syncStatusLabel;
 import '../../core/db/app_database.dart';
@@ -169,20 +169,20 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.contrast_outlined),
             title: Text(strings.settingsContrast),
-            trailing: DropdownButton<ContrastLevel>(
+            trailing: DropdownButton<AppContrast>(
               value: settings.contrast,
               underline: const SizedBox(),
               items: [
                 DropdownMenuItem(
-                  value: ContrastLevel.standard,
+                  value: AppContrast.standard,
                   child: Text(strings.settingsContrastStandard),
                 ),
                 DropdownMenuItem(
-                  value: ContrastLevel.medium,
+                  value: AppContrast.medium,
                   child: Text(strings.settingsContrastMedium),
                 ),
                 DropdownMenuItem(
-                  value: ContrastLevel.high,
+                  value: AppContrast.high,
                   child: Text(strings.settingsContrastHigh),
                 ),
               ],

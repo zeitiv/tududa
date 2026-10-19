@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tududa/core/design/app_theme.dart';
@@ -7,6 +7,7 @@ import 'package:tududa/core/time/date_formatters.dart';
 import 'package:tududa/l10n/gen/app_localizations.dart';
 import 'package:tududa/projects/data/project_tasks_source.dart';
 import 'package:tududa/projects/widgets/kanban_board.dart';
+import 'package:tududa/l10n/delegates.dart';
 
 ProjectTaskRef ref(String name, {int status = 0, int priority = 0}) =>
     ProjectTaskRef(
@@ -32,11 +33,11 @@ Future<List<(String, int)>> pumpBoard(
       locale: locale,
       theme: buildTheme(
         brightness: Brightness.light,
-        contrast: ContrastLevel.standard,
+        contrast: AppContrast.standard,
         density: DensityLevel.comfortable,
         reduceMotion: false,
       ),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)

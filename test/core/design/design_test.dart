@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tududa/core/design/app_theme.dart';
 import 'package:tududa/core/design/component_states.dart';
 
 void main() {
   group('oled', () {
-    for (final c in ContrastLevel.values) {
+    for (final c in AppContrast.values) {
       test('pure black dark surfaces, tokens still AA (${c.name})', () {
         final t = buildTheme(
           brightness: Brightness.dark,
@@ -31,7 +31,7 @@ void main() {
     test('ignored in light mode', () {
       final t = buildTheme(
         brightness: Brightness.light,
-        contrast: ContrastLevel.standard,
+        contrast: AppContrast.standard,
         density: DensityLevel.comfortable,
         reduceMotion: false,
         oled: true,
@@ -41,7 +41,7 @@ void main() {
   });
 
   for (final b in Brightness.values) {
-    for (final c in ContrastLevel.values) {
+    for (final c in AppContrast.values) {
       test('tokens meet WCAG AA ${b.name} ${c.name}', () {
         final t = buildTheme(
           brightness: b,
@@ -79,7 +79,7 @@ void main() {
     final t = buildTheme(
       brightness: Brightness.light,
       dynamicScheme: dyn,
-      contrast: ContrastLevel.standard,
+      contrast: AppContrast.standard,
       density: DensityLevel.compact,
       reduceMotion: true,
     );
@@ -89,7 +89,7 @@ void main() {
     expect(tokens.space4, closeTo(16 * DensityLevel.compact.scale, 1e-9));
     final normal = buildTheme(
       brightness: Brightness.dark,
-      contrast: ContrastLevel.high,
+      contrast: AppContrast.high,
       density: DensityLevel.comfortable,
       reduceMotion: false,
     );
@@ -99,13 +99,13 @@ void main() {
   test('tokens lerp', () {
     final a = buildTheme(
       brightness: Brightness.light,
-      contrast: ContrastLevel.standard,
+      contrast: AppContrast.standard,
       density: DensityLevel.comfortable,
       reduceMotion: false,
     ).extension<AppTokens>()!;
     final b = buildTheme(
       brightness: Brightness.dark,
-      contrast: ContrastLevel.standard,
+      contrast: AppContrast.standard,
       density: DensityLevel.comfortable,
       reduceMotion: false,
     ).extension<AppTokens>()!;

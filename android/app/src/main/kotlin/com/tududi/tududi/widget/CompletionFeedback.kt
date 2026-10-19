@@ -16,18 +16,13 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Frames a task passes through after it is checked off in the widget. The row leaves the list
- * after [COLLAPSE]; Glance cannot animate, so each phase is one crisp re-render.
+ * What a checked-off row shows before it leaves the list. Glance cannot animate, so the sequence
+ * is kept to one calm frame (filled check, struck-through muted title, no date) followed by the
+ * row's removal and an undo snackbar; extra flashy frames read as flicker on a home screen.
  */
 enum class CompletionPhase {
-    /** Checkbox fills, row is highlighted, "Done!" badge. */
+    /** Checkbox filled, title struck through and muted. */
     CHECK,
-
-    /** Title is struck through and muted. */
-    STRIKE,
-
-    /** Row shrinks to a thin struck-through line. */
-    COLLAPSE,
 }
 
 /** A task just completed from the widget, kept at its previous list positions until it is gone. */
@@ -38,16 +33,14 @@ data class Completion(
     val token: Long,
 )
 
-/** Inline "Completed X - Undo" strip shown for a few seconds after a completion. */
+/** Inline "Completed X - Undo" snackbar shown for a few seconds after a completion. */
 data class UndoOffer(val uid: String, val name: String, val token: Long)
 
 data class TaskRowModel(val task: TodoTask, val phase: CompletionPhase? = null)
 
 class CompletionFeedback(
-    private val checkMillis: Long = 450,
-    private val strikeMillis: Long = 650,
-    private val collapseMillis: Long = 300,
-    private val undoMillis: Long = 5_000,
+    private val checkMillis: Long = 700,
+    private val undoMillis: Long = 4_000,
     // Outlives the action callback that started the sequence, so the undo window can run its course.
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
@@ -60,12 +53,12 @@ class CompletionFeedback(
     private val tokens = AtomicLong()
 
     /**
-     * Plays the check -> strike -> collapse frames for [uid] using its positions in [board];
-     * returns once the row is gone and then offers undo. Cancelling plays no undo.
+     * Shows the checked frame for [uid] at its positions in [board]; returns once the row is gone
+     * and then offers undo. Cancelling plays no undo.
      */
     suspend fun play(uid: String, board: TodayBoard?) {
         if (board == null) return
-        val task = (board.open + board.done).firstOrNull { it.uid == uid } ?: return
+        val task = board.find(uid) ?: return
         val positions = TaskPage.entries
             .associateWith { page -> board.tasksFor(page).indexOfFirst { it.uid == uid } }
             .filterValues { it >= 0 }
@@ -74,19 +67,11 @@ class CompletionFeedback(
         _state.update { it + (uid to completion) }
         try {
             delay(checkMillis)
-            setPhase(uid, token, completion, CompletionPhase.STRIKE)
-            delay(strikeMillis)
-            setPhase(uid, token, completion, CompletionPhase.COLLAPSE)
-            delay(collapseMillis)
         } finally {
             // A newer play or a cancel may own this entry by now; only remove our own.
             _state.update { m -> if (m[uid]?.token == token) m - uid else m }
         }
         offerUndo(UndoOffer(uid, task.name, token))
-    }
-
-    private fun setPhase(uid: String, token: Long, completion: Completion, phase: CompletionPhase) {
-        _state.update { m -> if (m[uid]?.token == token) m + (uid to completion.copy(phase = phase)) else m }
     }
 
     private fun offerUndo(offer: UndoOffer) {
@@ -107,7 +92,7 @@ class CompletionFeedback(
     }
 }
 
-/** Merges in-flight completions into [tasks] so a checked-off row stays put while it plays. */
+/** Merges in-flight completions into [tasks] so a checked-off row stays put while it shows. */
 fun rowsFor(tasks: List<TodoTask>, page: TaskPage, completions: Map<String, Completion>): List<TaskRowModel> {
     val rows = tasks.mapTo(mutableListOf()) { task ->
         TaskRowModel(task, completions[task.uid]?.phase?.takeIf { task.isDone })

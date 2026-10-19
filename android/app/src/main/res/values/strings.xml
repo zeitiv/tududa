@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">Tududa Today</string>
-    <string name="widget_description">Today\'s tasks with progress, checkboxes and quick add</string>
+    <string name="widget_description">Your tasks with checkboxes, list switching and quick add</string>
 
     <string name="page_today">Today</string>
     <string name="page_overdue">Overdue</string>
@@ -36,4 +36,11 @@
     <string name="widget_progress_all">All done</string>
     <string name="widget_progress_none">No tasks today</string>
     <string name="widget_progress_description">%1$d of %2$d tasks done today</string>
+    <string name="page_inbox">Inbox</string>
+    <string name="page_upcoming">Upcoming</string>
+    <string name="page_someday">Someday</string>
+    <string name="empty_inbox">Inbox zero</string>
+    <string name="empty_upcoming">Nothing in the next 7 days</string>
+    <string name="empty_someday">No someday tasks</string>
+    <string name="lists_title">Lists</string>
 </resources>

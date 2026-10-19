@@ -27,6 +27,12 @@ private val FallbackColors = ColorProviders(
         onSurface = Color(0xFF161D1C),
         surfaceVariant = Color(0xFFDAE5E2),
         onSurfaceVariant = Color(0xFF3F4947),
+        outline = Color(0xFF6F7977),
+        secondaryContainer = Color(0xFFCCE8E3),
+        onSecondaryContainer = Color(0xFF051F1C),
+        inverseSurface = Color(0xFF2B3230),
+        inverseOnSurface = Color(0xFFECF2EF),
+        inversePrimary = Color(0xFF82D5CB),
         error = Color(0xFFBA1A1A),
     ),
     dark = darkColorScheme(
@@ -38,6 +44,12 @@ private val FallbackColors = ColorProviders(
         onSurface = Color(0xFFDDE4E2),
         surfaceVariant = Color(0xFF3F4947),
         onSurfaceVariant = Color(0xFFBEC9C6),
+        outline = Color(0xFF899390),
+        secondaryContainer = Color(0xFF334B47),
+        onSecondaryContainer = Color(0xFFCCE8E3),
+        inverseSurface = Color(0xFFDDE4E2),
+        inverseOnSurface = Color(0xFF2B3230),
+        inversePrimary = Color(0xFF006A62),
         error = Color(0xFFFFB4AB),
     ),
 )
@@ -60,23 +72,26 @@ internal object WidgetColors {
     val primaryContainer: ColorProvider @Composable get() = GlanceTheme.colors.primaryContainer
     val onPrimaryContainer: ColorProvider @Composable get() = GlanceTheme.colors.onPrimaryContainer
     val error: ColorProvider @Composable get() = GlanceTheme.colors.error
+    val outline: ColorProvider @Composable get() = GlanceTheme.colors.outline
+    val secondaryContainer: ColorProvider @Composable get() = GlanceTheme.colors.secondaryContainer
+    val onSecondaryContainer: ColorProvider @Composable get() = GlanceTheme.colors.onSecondaryContainer
+    val inverseSurface: ColorProvider @Composable get() = GlanceTheme.colors.inverseSurface
+    val inverseOnSurface: ColorProvider @Composable get() = GlanceTheme.colors.inverseOnSurface
+    val inversePrimary: ColorProvider @Composable get() = GlanceTheme.colors.inversePrimary
 
     /** Amber for offline/error notices (not part of the Material scheme). Matches the app's warning token. */
     val warning: ColorProvider = ColorProvider(day = Color(0xFF8A5A00), night = Color(0xFFF2B35B))
 }
 
 internal object WidgetDimens {
-    /** Minimum touch target. */
-    val target = 48.dp
-    val rowHeight = 52.dp
-    val collapsedRowHeight = 22.dp
-    val checkbox = 24.dp
-    val icon = 22.dp
-    val ringLarge = 52.dp
-    val ringDense = 44.dp
-    val ringCompact = 48.dp
-    val fabVisual = 40.dp
-    val chipVisual = 32.dp
+    val header = 40.dp
+    val row = 44.dp
+    val rowDense = 40.dp
+    /** Full-height touch column for the checkbox. */
+    val checkTarget = 46.dp
+    val checkbox = 20.dp
+    val fab = 52.dp
+    val fabMargin = 12.dp
 }
 
 /** Sizes the widget lays itself out for (SizeMode.Responsive picks the biggest that fits). */
@@ -86,11 +101,4 @@ internal object WidgetSizes {
     val large = DpSize(180.dp, 200.dp)
     val all = setOf(compact, medium, large)
 
-    enum class Layout { COMPACT, MEDIUM, LARGE }
-
-    fun layoutFor(size: DpSize): Layout = when {
-        size.width < medium.width -> Layout.COMPACT
-        size.height >= large.height -> Layout.LARGE
-        else -> Layout.MEDIUM
-    }
 }

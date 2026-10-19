@@ -17,6 +17,7 @@ import io.flutter.plugin.common.MethodChannel
  *  - native -> Dart `open`: sent whenever the activity comes to the front, so a reused engine can
  *    reset the sheet to an empty state. It may arrive before Dart registered its handler (cold
  *    engine); Dart shows a fresh sheet on startup anyway.
+ *  - native -> Dart `focus`: the window gained focus; Dart shows the keyboard for the title field.
  */
 class QuickAddActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -25,6 +26,8 @@ class QuickAddActivity : FlutterActivity() {
         // Make sure the cached engine exists before FlutterActivity asks for it.
         QuickAddEngine.get(this)
         super.onCreate(savedInstanceState)
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
     }
 
     override fun getCachedEngineId(): String = QuickAddEngine.ENGINE_ID
@@ -58,6 +61,13 @@ class QuickAddActivity : FlutterActivity() {
     override fun onResume() {
         super.onResume()
         channel?.invokeMethod("open", null)
+    }
+
+    // The IME only accepts a show request once the window has focus; Dart then re-requests the
+    // keyboard for the focused field. Covers the reused engine, where autofocus ran long ago.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) channel?.invokeMethod("focus", null)
     }
 
     private fun close() {

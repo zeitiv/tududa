@@ -80,4 +80,13 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon.png"
+  # Source design: assets/icon/tududa_icon.svg. The checked-in Android adaptive
+  # icon uses VectorDrawables (res/drawable/ic_launcher_*.xml); the settings
+  # below reproduce the same design if the generator is re-run.
+  image_path: "assets/icon.png" # iOS: full-bleed charcoal square
+  image_path_android: "assets/icon/icon_android_legacy.png" # pre-API-26 circle
+  adaptive_icon_background: "#1F2024"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png" # 108dp canvas
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
+  remove_alpha_ios: true

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tududa launcher icon foreground (white glyph, 66dp safe zone). Source: assets/icon/tududa_icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M36.98,46.54L41.09,50.64L48.05,41.21" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M37.4,62.53a5.12,5.12 0,1 1,10.24,0a5.12,5.12 0,1 1,-10.24,0" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="3.28" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M53.8,46.13L71.02,46.13" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M53.8,62.53L65.28,62.53" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.1" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

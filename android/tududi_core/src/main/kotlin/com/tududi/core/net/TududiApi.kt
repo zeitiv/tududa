@@ -46,7 +46,7 @@ sealed class ApiException(message: String, cause: Throwable? = null) : Exception
 
 /**
  * Thin client for the Tududi endpoints used by the widget: `POST /api/login`, `GET /api/logout`,
- * `GET /api/csrf-token`, `GET /api/tasks?type=today`, `PATCH /api/task/{uid}`. Authentication is
+ * `GET /api/csrf-token`, `GET /api/tasks?type=today|upcoming|someday`, `GET /api/inbox`, `PATCH /api/task/{uid}`. Authentication is
  * the session cookie (handled by the client's cookie jar); mutating requests carry `x-csrf-token`.
  * The server URL is read from the [vault] on every call.
  */
@@ -92,6 +92,13 @@ class TududiApi(
     /** Returns the raw JSON of the Today view. */
     suspend fun fetchToday(): String =
         call(newRequest(baseUrl(), listOf("tasks"), listOf("type" to "today", "include_lists" to "true")).get().build())
+
+    /** Raw JSON (`{tasks: [...]}`) of another task view, e.g. `upcoming` or `someday`. */
+    suspend fun fetchTasks(type: String): String =
+        call(newRequest(baseUrl(), listOf("tasks"), listOf("type" to type)).get().build())
+
+    /** Raw JSON of the unprocessed inbox items (a bare array without `limit`/`offset`). */
+    suspend fun fetchInbox(): String = call(newRequest(baseUrl(), "inbox").get().build())
 
     /** Reopening (anything but DONE) also sends `completed_at: null`. */
     suspend fun setStatus(uid: String, status: TaskStatus): String {

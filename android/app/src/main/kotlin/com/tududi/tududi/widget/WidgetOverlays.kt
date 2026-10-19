@@ -31,7 +31,7 @@ class WidgetOverlays(private val clock: () -> Long = { System.currentTimeMillis(
     /** Drops entries the [board] already reflects, and expired ones. */
     fun prune(board: TodayBoard?) {
         val now = clock()
-        val known = board?.let { b -> (b.open + b.done).associateBy { it.uid } }.orEmpty()
+        val known = board?.let { b -> (b.open + b.done + b.upcoming + b.someday).associateBy { it.uid } }.orEmpty()
         _state.update { m ->
             m.filter { (uid, o) -> now - o.atMillis < TTL_MILLIS && known[uid]?.status?.code != o.status }
         }
@@ -43,17 +43,27 @@ class WidgetOverlays(private val clock: () -> Long = { System.currentTimeMillis(
         /** [board] as the user expects it after the overlay changes. */
         fun apply(board: TodayBoard?, overlays: Map<String, Overlay>, today: LocalDate): TodayBoard? {
             if (board == null || overlays.isEmpty()) return board
-            var open = board.open
-            var done = board.done
+            var b: TodayBoard = board
             for ((uid, overlay) in overlays) {
-                val task = (open + done).firstOrNull { it.uid == uid } ?: continue
+                val task = b.find(uid) ?: continue
                 if (task.status.code == overlay.status) continue
-                val updated: TodoTask = task.copy(status = TaskStatus.fromCode(overlay.status))
-                open = open.filterNot { it.uid == uid }
-                done = done.filterNot { it.uid == uid }
-                if (updated.isDone) done = done + updated else if (!updated.isClosed) open = open + updated
+                val status = TaskStatus.fromCode(overlay.status)
+                b = when {
+                    status == TaskStatus.DONE -> b.withDone(uid, true, today)
+                    status == TaskStatus.ARCHIVED || status == TaskStatus.CANCELLED -> {
+                        fun List<TodoTask>.without() = filterNot { it.uid == uid }
+                        b.copy(
+                            open = b.open.without(),
+                            overdue = b.overdue.without(),
+                            done = b.done.without(),
+                            upcoming = b.upcoming.without(),
+                            someday = b.someday.without(),
+                        )
+                    }
+                    else -> b.withDone(uid, false, today)
+                }
             }
-            return TodayBoard(open = open, overdue = open.filter { it.isOverdue(today) }, done = done)
+            return b
         }
     }
 }

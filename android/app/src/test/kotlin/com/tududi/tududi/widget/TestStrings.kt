@@ -2,7 +2,9 @@ package com.tududi.tududi.widget
 
 internal val testStrings = WidgetStrings(
     pageToday = "Today", pageOverdue = "Overdue", pageDone = "Done",
+    pageInbox = "Inbox", pageUpcoming = "Upcoming", pageSomeday = "Someday",
     emptyToday = "Nothing left", emptyOverdue = "Nothing overdue", emptyDone = "None done",
+    emptyInbox = "Inbox zero", emptyUpcoming = "Nothing upcoming", emptySomeday = "No someday",
     signedOut = "Not signed in", signedOutHint = "Sign in to see tasks",
     loginFailed = "Sign-in failed", loginFailedHint = "Login was rejected",
     openApp = "Open Tududa",

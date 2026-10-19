@@ -25,12 +25,10 @@ class CompletionFeedbackTest {
     private val c = TodoTask("c", "C", TaskStatus.NOT_STARTED, today, null, 0)
     private val board = TodayBoard(open = listOf(a, b, c), overdue = listOf(b), done = emptyList())
 
-    private fun TestScope.feedback() = CompletionFeedback(
-        checkMillis = 450, strikeMillis = 650, collapseMillis = 300, undoMillis = 5_000, scope = backgroundScope,
-    )
+    private fun TestScope.feedback() = CompletionFeedback(checkMillis = 1_400, undoMillis = 5_000, scope = backgroundScope)
 
     @Test
-    fun `play progresses check then strike then collapse then clears`() = runTest {
+    fun `play shows the checked frame then clears`() = runTest {
         val feedback = feedback()
         launch { feedback.play("b", board) }
         runCurrent()
@@ -39,14 +37,20 @@ class CompletionFeedbackTest {
         assertEquals(TaskStatus.DONE, started.task.status)
         assertEquals(mapOf(TaskPage.TODAY to 1, TaskPage.OVERDUE to 0), started.positions)
 
-        advanceTimeBy(451)
-        assertEquals(CompletionPhase.STRIKE, feedback.state.value.getValue("b").phase)
+        advanceTimeBy(1_399)
+        assertEquals(CompletionPhase.CHECK, feedback.state.value.getValue("b").phase)
 
-        advanceTimeBy(650)
-        assertEquals(CompletionPhase.COLLAPSE, feedback.state.value.getValue("b").phase)
-
-        advanceTimeBy(300)
+        advanceTimeBy(2)
         assertTrue(feedback.state.value.isEmpty())
+    }
+
+    @Test
+    fun `play finds tasks on the other lists`() = runTest {
+        val later = TodoTask("u", "U", TaskStatus.NOT_STARTED, today.plusDays(2), null, 0)
+        val feedback = feedback()
+        launch { feedback.play("u", board.copy(upcoming = listOf(later))) }
+        runCurrent()
+        assertEquals(mapOf(TaskPage.UPCOMING to 0), feedback.state.value.getValue("u").positions)
     }
 
     @Test
@@ -56,7 +60,7 @@ class CompletionFeedbackTest {
         runCurrent()
         assertNull(feedback.undo.value)
 
-        advanceTimeBy(450 + 650 + 300 + 1)
+        advanceTimeBy(1_401)
         assertEquals("b", feedback.undo.value?.uid)
         assertEquals("B", feedback.undo.value?.name)
 
@@ -70,7 +74,7 @@ class CompletionFeedbackTest {
         launch { feedback.play("a", board) }
         runCurrent()
         feedback.cancel("a")
-        advanceTimeBy(451)
+        advanceTimeBy(1_401)
         assertNull(feedback.state.value["a"])
     }
 
@@ -84,7 +88,7 @@ class CompletionFeedbackTest {
         assertNull(feedback.undo.value)
 
         launch { feedback.play("c", board) }
-        advanceTimeBy(450 + 650 + 300 + 1)
+        advanceTimeBy(1_401)
         assertNotNull(feedback.undo.value)
         feedback.dismissUndo()
         assertNull(feedback.undo.value)
@@ -131,7 +135,7 @@ class CompletionFeedbackTest {
     @Test
     fun `rowsFor keeps order for several completions and clamps positions`() {
         val completions = mapOf(
-            "c" to Completion(c.copy(status = TaskStatus.DONE), mapOf(TaskPage.TODAY to 2), CompletionPhase.STRIKE, 2),
+            "c" to Completion(c.copy(status = TaskStatus.DONE), mapOf(TaskPage.TODAY to 2), CompletionPhase.CHECK, 2),
             "a" to Completion(a.copy(status = TaskStatus.DONE), mapOf(TaskPage.TODAY to 0), CompletionPhase.CHECK, 3),
         )
         assertEquals(listOf("a", "b", "c"), rowsFor(listOf(b), TaskPage.TODAY, completions).map { it.task.uid })

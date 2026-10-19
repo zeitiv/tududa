@@ -36,4 +36,11 @@
     <string name="widget_progress_all">Alles erledigt</string>
     <string name="widget_progress_none">Keine Aufgaben heute</string>
     <string name="widget_progress_description">%1$d von %2$d Aufgaben heute erledigt</string>
+    <string name="page_inbox">Eingang</string>
+    <string name="page_upcoming">Demnächst</string>
+    <string name="page_someday">Irgendwann</string>
+    <string name="empty_inbox">Eingang ist leer</string>
+    <string name="empty_upcoming">Nichts in den nächsten 7 Tagen</string>
+    <string name="empty_someday">Keine Irgendwann-Aufgaben</string>
+    <string name="lists_title">Listen</string>
 </resources>

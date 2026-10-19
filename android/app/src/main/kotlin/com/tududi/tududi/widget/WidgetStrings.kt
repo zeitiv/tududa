@@ -9,9 +9,15 @@ data class WidgetStrings(
     val pageToday: String,
     val pageOverdue: String,
     val pageDone: String,
+    val pageInbox: String,
+    val pageUpcoming: String,
+    val pageSomeday: String,
     val emptyToday: String,
     val emptyOverdue: String,
     val emptyDone: String,
+    val emptyInbox: String,
+    val emptyUpcoming: String,
+    val emptySomeday: String,
     val signedOut: String,
     val signedOutHint: String,
     val loginFailed: String,
@@ -44,12 +50,18 @@ data class WidgetStrings(
         TaskPage.TODAY -> pageToday
         TaskPage.OVERDUE -> pageOverdue
         TaskPage.DONE -> pageDone
+        TaskPage.INBOX -> pageInbox
+        TaskPage.UPCOMING -> pageUpcoming
+        TaskPage.SOMEDAY -> pageSomeday
     }
 
     fun empty(page: TaskPage) = when (page) {
         TaskPage.TODAY -> emptyToday
         TaskPage.OVERDUE -> emptyOverdue
         TaskPage.DONE -> emptyDone
+        TaskPage.INBOX -> emptyInbox
+        TaskPage.UPCOMING -> emptyUpcoming
+        TaskPage.SOMEDAY -> emptySomeday
     }
 
     fun progress(done: Int, total: Int): String = when {
@@ -67,9 +79,15 @@ data class WidgetStrings(
             pageToday = c.getString(R.string.page_today),
             pageOverdue = c.getString(R.string.page_overdue),
             pageDone = c.getString(R.string.page_done),
+            pageInbox = c.getString(R.string.page_inbox),
+            pageUpcoming = c.getString(R.string.page_upcoming),
+            pageSomeday = c.getString(R.string.page_someday),
             emptyToday = c.getString(R.string.empty_today),
             emptyOverdue = c.getString(R.string.empty_overdue),
             emptyDone = c.getString(R.string.empty_done),
+            emptyInbox = c.getString(R.string.empty_inbox),
+            emptyUpcoming = c.getString(R.string.empty_upcoming),
+            emptySomeday = c.getString(R.string.empty_someday),
             signedOut = c.getString(R.string.state_signed_out),
             signedOutHint = c.getString(R.string.state_signed_out_hint),
             loginFailed = c.getString(R.string.state_login_failed),

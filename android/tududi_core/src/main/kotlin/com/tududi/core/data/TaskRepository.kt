@@ -87,7 +87,7 @@ class TaskRepository(
             ensureCacheLoaded()
             _state.update { it.copy(loading = true) }
             runCatching { authed { api.fetchToday() } }
-                .onSuccess { applyBoard(it) }
+                .onSuccess { applyBoard(withExtras(it)) }
                 .onFailure { fail(it) }
         }
         notifyChanged()
@@ -168,6 +168,21 @@ class TaskRepository(
         }
     }
 
+    /**
+     * Adds the other smart lists (inbox, upcoming, someday) to the Today [body] under
+     * [TaskMapper.EXTRA_KEYS], so they are parsed and cached together. A list that fails to load
+     * keeps its last known content instead of failing the whole refresh.
+     */
+    private suspend fun withExtras(body: String): String {
+        val fetched = mapOf(
+            TaskMapper.KEY_INBOX to runCatching { authed { api.fetchInbox() } }.getOrNull(),
+            TaskMapper.KEY_UPCOMING to runCatching { authed { api.fetchTasks("upcoming") } }.getOrNull(),
+            TaskMapper.KEY_SOMEDAY to runCatching { authed { api.fetchTasks("someday") } }.getOrNull(),
+        )
+        val previous = runCatching { boardCache.load()?.json }.getOrNull()
+        return TaskMapper.mergeExtras(body, fetched, previous)
+    }
+
     private suspend fun applyBoard(body: String) {
         val board = TaskMapper.parseBoard(body, today())
         val now = clock()
@@ -202,13 +217,8 @@ class TaskRepository(
         }
     }
 
-    private fun toggleLocally(board: TodayBoard, uid: String, done: Boolean): TodayBoard {
-        val task = (board.open + board.done).firstOrNull { it.uid == uid } ?: return board
-        val updated = task.copy(status = if (done) TaskStatus.DONE else TaskStatus.NOT_STARTED)
-        val open = board.open.filterNot { it.uid == uid } + listOfNotNull(updated.takeIf { !done })
-        val doneList = board.done.filterNot { it.uid == uid } + listOfNotNull(updated.takeIf { done })
-        return TodayBoard(open = open, overdue = open.filter { it.isOverdue(today()) }, done = doneList)
-    }
+    private fun toggleLocally(board: TodayBoard, uid: String, done: Boolean): TodayBoard =
+        board.withDone(uid, done, today())
 
     companion object {
         const val LOGIN_BACKOFF_MILLIS = 15 * 60 * 1000L

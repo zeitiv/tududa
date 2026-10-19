@@ -36,4 +36,11 @@
     <string name="widget_progress_all">全部完成</string>
     <string name="widget_progress_none">今天没有任务</string>
     <string name="widget_progress_description">今天已完成 %1$d/%2$d 个任务</string>
+    <string name="page_inbox">收件箱</string>
+    <string name="page_upcoming">即将到来</string>
+    <string name="page_someday">将来某天</string>
+    <string name="empty_inbox">收件箱已清空</string>
+    <string name="empty_upcoming">未来 7 天没有任务</string>
+    <string name="empty_someday">没有将来某天的任务</string>
+    <string name="lists_title">列表</string>
 </resources>

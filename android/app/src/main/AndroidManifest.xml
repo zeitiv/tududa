@@ -5,6 +5,7 @@
         android:label="tududa"
         android:name=".TududaApplication"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -54,12 +55,23 @@
             android:theme="@style/QuickAddTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize|stateAlwaysVisible">
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/QuickAddTheme"
               />
         </activity>
+
+        <!-- List picker opened from the widget's list name: a tap-only bottom sheet (keyboard hidden). -->
+        <activity
+            android:name=".ListPickerActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.tududi.tududi.lists"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/ListPickerTheme"
+            android:windowSoftInputMode="stateAlwaysHidden" />
 
         <receiver
             android:name=".widget.TaskWidgetReceiver"

@@ -12,15 +12,19 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.appwidget.updateAll
 import androidx.glance.currentState
 import com.tududi.core.data.TaskPage
+import com.tududi.tududi.ListPickerActivity
 import com.tududi.tududi.QuickAddActivity
 import com.tududi.tududi.QuickAddEngine
 import com.tududi.tududi.tududa
@@ -32,6 +36,16 @@ import java.time.LocalDate
 /** Deep link the widget uses to open the app on the Today tab. */
 const val TODAY_LINK = "tududa://today"
 
+/** The app screen that matches a widget list. */
+fun deepLinkFor(page: TaskPage): String = when (page) {
+    TaskPage.TODAY -> TODAY_LINK
+    TaskPage.OVERDUE -> "tududa://overdue"
+    TaskPage.DONE -> "tududa://completed"
+    TaskPage.INBOX -> "tududa://inbox"
+    TaskPage.UPCOMING -> "tududa://upcoming"
+    TaskPage.SOMEDAY -> "tududa://someday"
+}
+
 class TaskWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(WidgetSizes.all)
 
@@ -41,8 +55,9 @@ class TaskWidget : GlanceAppWidget() {
         // First frame comes from the encrypted cache, so the widget never starts blank.
         repo.restoreCache()
         val strings = WidgetStrings.from(context)
-        val openApp = actionStartActivity(openAppIntent(context))
         val addTask = actionStartActivity(QuickAddActivity.intent(context))
+        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
+        val openLists = actionStartActivity(ListPickerActivity.intent(context, appWidgetId))
 
         provideContent {
             val state by repo.state.collectAsState()
@@ -51,14 +66,16 @@ class TaskWidget : GlanceAppWidget() {
             val overlays by app.overlays.state.collectAsState()
             val today = LocalDate.now()
             val pageIndex = currentState<Preferences>()[PAGE_KEY] ?: 0
+            val page = TaskPage.entries[pageIndex.mod(TaskPage.entries.size)]
             LaunchedEffect(Unit) { repo.refreshIfStale() }
             TaskWidgetContent(
                 state = state.copy(board = WidgetOverlays.apply(state.board, overlays, today)),
-                page = TaskPage.entries[pageIndex.mod(TaskPage.entries.size)],
+                page = page,
                 strings = strings,
                 today = today,
-                openApp = openApp,
+                openApp = actionStartActivity(openAppIntent(context, page)),
                 addTask = addTask,
+                openLists = openLists,
                 completions = completed,
                 undo = undo,
             )
@@ -71,8 +88,20 @@ class TaskWidget : GlanceAppWidget() {
         /** Process-wide so the toggle callback and the running widget session share it. */
         val completions = CompletionFeedback()
 
-        fun openAppIntent(context: Context): Intent =
-            Intent(Intent.ACTION_VIEW, Uri.parse(TODAY_LINK)).setPackage(context.packageName)
+        fun openAppIntent(context: Context, page: TaskPage = TaskPage.TODAY): Intent =
+            Intent(Intent.ACTION_VIEW, Uri.parse(deepLinkFor(page))).setPackage(context.packageName)
+
+        /** The list the widget [glanceId] currently shows. */
+        suspend fun currentPage(context: Context, glanceId: GlanceId): TaskPage {
+            val prefs = getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)
+            return TaskPage.entries[(prefs[PAGE_KEY] ?: 0).mod(TaskPage.entries.size)]
+        }
+
+        /** Shows [page] on the widget [glanceId]. */
+        suspend fun showPage(context: Context, glanceId: GlanceId, page: TaskPage) {
+            updateAppWidgetState(context, glanceId) { prefs -> prefs[PAGE_KEY] = page.ordinal }
+            TaskWidget().update(context, glanceId)
+        }
     }
 }
 

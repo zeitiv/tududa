@@ -16,6 +16,12 @@ class _NoTransitionsBuilder extends PageTransitionsBuilder {
   const _NoTransitionsBuilder();
 
   @override
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
+
+  @override
   Widget buildTransitions<T>(
     PageRoute<T> route,
     BuildContext context,
@@ -167,12 +173,25 @@ ThemeData buildTheme({
               TargetPlatform.fuchsia: _NoTransitionsBuilder(),
             },
           )
-        : null,
+        : PageTransitionsTheme(
+            builders: {
+              ...const PageTransitionsTheme().builders,
+              for (final platform in const [
+                TargetPlatform.android,
+                TargetPlatform.linux,
+                TargetPlatform.windows,
+                TargetPlatform.fuchsia,
+              ])
+                platform: FadeForwardsPageTransitionsBuilder(
+                  backgroundColor: s.surface,
+                ),
+            },
+          ),
     splashFactory: reduceMotion ? NoSplash.splashFactory : null,
     appBarTheme: AppBarTheme(
       centerTitle: false,
       elevation: 0,
-      scrolledUnderElevation: 2,
+      scrolledUnderElevation: tokens.elevationLow,
       backgroundColor: s.surface,
       surfaceTintColor: s.surfaceTint,
       foregroundColor: s.onSurface,
@@ -184,7 +203,7 @@ ThemeData buildTheme({
       height: 64,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       indicatorShape: const StadiumBorder(),
-      elevation: 2,
+      elevation: tokens.elevationLow,
       backgroundColor: s.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       indicatorColor: s.secondaryContainer,
@@ -275,6 +294,10 @@ ThemeData buildTheme({
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: tokens.space8,
+        vertical: tokens.space3,
+      ),
       backgroundColor: s.inverseSurface,
       contentTextStyle: text.bodyMedium?.copyWith(color: s.onInverseSurface),
       actionTextColor: s.inversePrimary,

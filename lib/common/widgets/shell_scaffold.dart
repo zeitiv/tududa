@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/router/snackbar_navigation_observer.dart';
 import '../../l10n/l10n_ext.dart';
 import '../../search/command_palette/command_palette_shortcuts.dart';
 import '../../tasks/quick_add/quick_add_sheet.dart';
@@ -20,8 +21,10 @@ class ShellScaffold extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  void _select(int i) =>
-      shell.goBranch(i, initialLocation: i == shell.currentIndex);
+  void _select(BuildContext context, int i) {
+    if (i != shell.currentIndex) dismissSnackBars(context);
+    shell.goBranch(i, initialLocation: i == shell.currentIndex);
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -73,7 +76,7 @@ class ShellScaffold extends StatelessWidget {
             NavigationRail(
               selectedIndex: index,
               labelType: NavigationRailLabelType.all,
-              onDestinationSelected: _select,
+              onDestinationSelected: (i) => _select(context, i),
               destinations: [
                 for (final d in destinations)
                   NavigationRailDestination(
@@ -106,7 +109,7 @@ class ShellScaffold extends StatelessWidget {
           const OfflineBanner(),
           NavigationBar(
             selectedIndex: index,
-            onDestinationSelected: _select,
+            onDestinationSelected: (i) => _select(context, i),
             destinations: [
               for (final d in destinations)
                 NavigationDestination(

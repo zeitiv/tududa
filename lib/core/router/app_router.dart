@@ -27,6 +27,7 @@ import '../../search/screens/search_screen.dart';
 import 'auth_redirect.dart';
 import 'deep_link.dart';
 import 'router_refresh.dart';
+import 'snackbar_navigation_observer.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = RouterRefresh();
@@ -38,6 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
+    observers: [SnackBarNavigationObserver()],
     initialLocation: '/today',
     refreshListenable: refresh,
     redirect: (context, state) {
